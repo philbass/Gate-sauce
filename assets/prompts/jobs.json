@@ -1,6 +1,10 @@
 {
+  "_relance": 1,
   "style": "Style: glossy 3D animated-movie render, chibi proportions (big round head, small chubby body, short limbs), huge shiny eyes with bright highlights, rosy cheeks, smooth glossy materials with strong specular reflections, soft subsurface skin, warm orange key light from kitchen fires and cool blue rim light from steel, shallow depth of field, clean and colorful, high detail, no text, no letters, no logo, no watermark.\nPalette: deep steel navy #1E2A44, flame orange #FF6B1A, butter yellow #FFC23D, mint #2EC4B6, chili red #E0283C, porcelain white #F4F7FB.",
-  "models": ["gemini-3-pro-image-preview", "gemini-2.5-flash-image"],
+  "models": [
+    "gemini-3-pro-image-preview",
+    "gemini-2.5-flash-image"
+  ],
   "jobs": [
     {
       "id": "avatar-01-chef-marcel",
