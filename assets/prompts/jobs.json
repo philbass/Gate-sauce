@@ -1,0 +1,458 @@
+{
+  "style": "Style: glossy 3D animated-movie render, chibi proportions (big round head, small chubby body, short limbs), huge shiny eyes with bright highlights, rosy cheeks, smooth glossy materials with strong specular reflections, soft subsurface skin, warm orange key light from kitchen fires and cool blue rim light from steel, shallow depth of field, clean and colorful, high detail, no text, no letters, no logo, no watermark.\nPalette: deep steel navy #1E2A44, flame orange #FF6B1A, butter yellow #FFC23D, mint #2EC4B6, chili red #E0283C, porcelain white #F4F7FB.",
+  "models": [
+    "gemini-3-pro-image-preview",
+    "gemini-2.5-flash-image"
+  ],
+  "jobs": [
+    {
+      "id": "avatar-01-chef-marcel",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "prompt": "Glossy 3D animated-movie character render, chibi proportions, big shiny eyes, rosy cheeks, soft subsurface skin, warm orange key light and cool blue rim light. Bust portrait from the chest up, centered, facing slightly to the side, on a plain dark navy gradient background, square format, no text.\nCharacter: A proud head chef, plump man in his fifties, huge white chef's toque, curly handlebar moustache, white double-breasted chef jacket with silver buttons, red neckerchief, holding a ladle up high, confident theatrical smile."
+    },
+    {
+      "id": "avatar-01-chef-marcel-mix",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel--gemini-3-pro-image-preview.jpg",
+        "assets/images/avatars/avatar-01-chef-marcel--gemini-2.5-flash-image.png"
+      ],
+      "prompt": "Create one new image of the same chef character by combining the two reference images.\nFrom IMAGE 1 (first reference), keep exactly: the face and head (face shape, big curly grey handlebar moustache, grey eyebrows, nose, rosy cheeks, confident theatrical smile, eyes looking at the viewer), the tall puffy toque, the glossy plastic-toy render quality with strong specular highlights, and the framing (bust from the chest up, body filling the bottom of the frame, not cut off flat).\nFrom IMAGE 2 (second reference), take: the bare hand with natural skin and visible fingers (no glove) holding the ladle up, the detailed metal buttons with engraved rims on the double-breasted jacket, and the red neckerchief neatly tied in a knot with two pointed ends.\nMake the eyes slightly larger and shinier, chibi-style. Plain dark navy gradient background, square format, warm orange key light and cool blue rim light. No text, no letters, no logo, no watermark."
+    },
+    {
+      "id": "avatar-01-chef-marcel-retouche",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "no_style": true,
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel--gemini-3-pro-image-preview.jpg",
+        "assets/images/avatars/avatar-01-chef-marcel--gemini-2.5-flash-image.png"
+      ],
+      "prompt": "Edit IMAGE 1 (the first reference). Keep his face exactly as it is: same head shape, same big curly grey handlebar moustache, same grey eyebrows, nose, cheeks, smile and eyes, same toque, same glossy render, same lighting, same framing and background.\nChange only these three things, copying them from IMAGE 2 (the second reference):\n1. His hand holding the ladle becomes a bare hand with natural skin and fingers, like in IMAGE 2. No glove.\n2. The jacket buttons become detailed metal buttons with engraved rims, like in IMAGE 2.\n3. The red neckerchief is neatly tied in a knot with two pointed ends hanging down, like in IMAGE 2.\nNo text, no letters, no logo, no watermark."
+    },
+    {
+      "id": "avatar-01-chef-marcel-foulard",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "no_style": true,
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg",
+        "assets/images/avatars/avatar-01-chef-marcel--gemini-2.5-flash-image.png"
+      ],
+      "prompt": "Edit IMAGE 1 (the first reference). Keep everything exactly the same: face, moustache, eyes, smile, toque, hand, ladle, buttons, jacket, render, lighting, framing, background.\nChange only the red neckerchief: make it look like the one in IMAGE 2, a neat small square knot at the front of the neck with two pointed triangular ends hanging straight down side by side, fabric folds well defined.\nNo text, no letters, no logo, no watermark."
+    },
+    {
+      "id": "avatar-02-lina",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A young sauce chef woman with warm tan skin and big dark curly hair, flame-orange bandana, mint chef jacket, black apron, holding a small copper saucepan, quick and self-assured expression, one eyebrow raised."
+    },
+    {
+      "id": "avatar-03-kenji",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A young grill cook man with light skin and spiky black hair, navy baseball cap worn backwards, navy chef jacket with a flame pattern, tongs in hand, slightly cocky grin, furrowed eyebrows."
+    },
+    {
+      "id": "avatar-04-fatou",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A cheerful pastry chef woman with deep dark skin, tall hair bun, mint headband, white chef jacket, pink apron with a little flour on it, holding a whisk, wide joyful smile."
+    },
+    {
+      "id": "avatar-05-tonio",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A clumsy kitchen apprentice teenager boy with ginger hair and freckles, oversized white toque sliding over one eye, white jacket a bit too big, red neckerchief, holding a wobbling stack of plates, surprised open mouth."
+    },
+    {
+      "id": "avatar-06-mamie-odette",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A wise elderly head cook woman, grey hair bun, big round red glasses, white chef jacket, butter-yellow scarf, arms crossed, suspicious squinting look with a tiny knowing smile."
+    },
+    {
+      "id": "avatar-07-rico",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A fun dishwasher man with tan skin, short curly black hair with a blue headband, round friendly face, bright yellow rubber gloves, blue apron over a white t-shirt, soap bubbles around him, big laughing smile."
+    },
+    {
+      "id": "avatar-08-zoe",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A young new kitchen helper woman with a blond ponytail, mint cap, mint chef jacket, holding a tasting spoon, innocent-looking side smile that might be hiding something."
+    },
+    {
+      "id": "avatar-08-zoe-casquette",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A young new kitchen helper woman with a blond ponytail, mint baseball cap worn forward (a cap with a visor, NOT a chef's toque), mint chef jacket, no neckerchief, holding a tasting spoon, innocent-looking side smile that might be hiding something."
+    },
+    {
+      "id": "avatar-01-chef-marcel-chibi",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "no_style": true,
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-foulard--gemini-3-pro-image-preview.jpg",
+        "assets/images/avatars/avatar-05-tonio--gemini-3-pro-image.jpg",
+        "assets/images/avatars/avatar-03-kenji--gemini-3-pro-image-preview.jpg",
+        "assets/images/avatars/avatar-06-mamie-odette--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "IMAGE 1 is Chef Marcel. IMAGES 2, 3 and 4 are other characters of the same game, and they set the target style.\nRedraw Chef Marcel so he matches IMAGES 2 to 4 exactly in proportions and style: the same chibi proportions with a big round head that is large relative to the body, the same big shiny eyes with bright highlights and the same eye size, the same soft rosy cheeks, the same smooth glossy render and skin shading, the same scale and framing in the square (bust from the chest up, centered, the face at the same size as theirs), the same plain dark navy gradient background, the same warm orange key light and cool blue rim light.\nKeep Chef Marcel's identity from IMAGE 1: plump man in his fifties, big curly grey handlebar moustache, grey eyebrows and grey hair on the sides, confident theatrical smile, huge puffy white toque, white double-breasted jacket with detailed metal buttons, red neckerchief tied in a neat knot with two pointed ends, bare hand holding a steel ladle up high.\nNo text, no letters, no logo, no watermark."
+    },
+    {
+      "id": "avatar-01-chef-marcel-v2",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-05-tonio--gemini-3-pro-image.jpg",
+        "assets/images/avatars/avatar-03-kenji--gemini-3-pro-image-preview.jpg"
+      ],
+      "prompt": "The reference images show the approved look of this game's character avatars. Create a NEW character in exactly the same style: same chibi proportions with a big round head large relative to the body, same big shiny eyes with bright highlights and the same eye size, same rosy cheeks and skin shading, same glossy 3D animated-movie render, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same face size in the square frame. Hands are bare with natural skin.\nCharacter: A proud head chef, plump cheerful man in his fifties with a round face, big curly grey handlebar moustache with tips curled up, thick grey eyebrows, short grey hair on the sides, huge puffy white chef's toque, white double-breasted chef jacket with detailed metal buttons, red neckerchief tied in a neat knot with two pointed ends, holding a steel ladle up high in one hand, confident theatrical smile showing a few teeth."
+    },
+    {
+      "id": "objet-cloche",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A shiny silver restaurant serving cloche (dome cover) resting on a round porcelain plate, strong reflections of orange kitchen lights, small round handle on top, a tiny wisp of steam escaping at the bottom edge."
+    },
+    {
+      "id": "objet-souffle",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A golden cheese souffle rising very high out of a white fluted porcelain ramekin, cracked shiny puffy top, small trembling steam puffs, slightly wobbling as if about to burst, comic tension."
+    },
+    {
+      "id": "objet-souffle-explose",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A cheese souffle in a white fluted porcelain ramekin exploding upward into a big fluffy cloud of golden cream and crumbs, comic cartoon splash with soft round blobs flying out, no fire, no smoke, joyful chaos."
+    },
+    {
+      "id": "objet-louche",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A copper kitchen ladle with a warm glossy shine and a long handle, slight diagonal tilt."
+    },
+    {
+      "id": "objet-truffe",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A precious black truffle, round and knobbly with fine bumpy texture, resting on a small white porcelain dish, a few golden sparkles around it to show it is the treasure ingredient."
+    },
+    {
+      "id": "plat-00-verre-d-eau",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A simple glass of clear water with a slice of lemon floating, tiny bubbles."
+    },
+    {
+      "id": "plat-01-tranche-de-pain",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A single slice of rustic country bread on a small wooden board."
+    },
+    {
+      "id": "plat-02-radis",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "Three pink radishes with green leaves and a pat of butter on a small porcelain plate."
+    },
+    {
+      "id": "plat-03-soupe",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A steaming bowl of creamy orange pumpkin soup with a swirl of cream."
+    },
+    {
+      "id": "plat-04-oeuf-cocotte",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A soft-boiled egg in a white egg cup with toast soldiers next to it."
+    },
+    {
+      "id": "plat-05-croque-monsieur",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A golden croque-monsieur sandwich with melted bubbling cheese on a porcelain plate."
+    },
+    {
+      "id": "plat-06-quiche",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A slice of golden quiche lorraine with bacon bits on a porcelain plate."
+    },
+    {
+      "id": "plat-07-ratatouille",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A small copper pan of colorful ratatouille with zucchini, eggplant, tomato and pepper slices arranged in a spiral."
+    },
+    {
+      "id": "plat-08-boeuf-bourguignon",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A cast iron cocotte of rich beef bourguignon stew with carrots, mushrooms and pearl onions, glossy dark sauce."
+    },
+    {
+      "id": "plat-09-poulet-roti",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A whole golden roast chicken on a porcelain platter with roasted potatoes and herbs."
+    },
+    {
+      "id": "plat-10-homard",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A magnificent bright red cooked lobster on a silver platter with lemon wedges and fresh herbs, the luxury dish."
+    },
+    {
+      "id": "condiment-fleur-de-sel",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A small rustic ceramic pot overflowing with sparkling white flaky sea salt crystals, a tiny wooden spoon."
+    },
+    {
+      "id": "condiment-beurre",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A glossy golden block of butter on a small porcelain butter dish, one curl of butter on top."
+    },
+    {
+      "id": "condiment-caviar",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A small open tin of shiny black caviar pearls on crushed ice with a mother-of-pearl spoon, luxurious sparkle."
+    },
+    {
+      "id": "sauce-du-chef",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A copper saucepan full of rich glossy brown chef's sauce with a little steam, a drip running down the side, a magical golden glow around it."
+    },
+    {
+      "id": "coup-de-main-pause",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A shiny chrome kitchen timer with a mint green dial, frozen with a few small ice crystals and a soft cold blue glow, time stopped."
+    },
+    {
+      "id": "coup-de-main-coup-de-feu",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A black frying pan with big lively orange flames flaring up from the stove in a dramatic flambé burst, energetic."
+    },
+    {
+      "id": "coup-de-main-manique",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A thick quilted oven mitt in mint green with a chili red trim, puffy and protective, with a soft protective glow."
+    },
+    {
+      "id": "objet-cloche-v2",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "style_key": "object_style",
+      "prompt": "A plain polished silver restaurant serving cloche (dome cover) resting on a round white porcelain plate, smooth mirror-like dome with only soft warm orange and cool blue light reflections, no pattern or decoration painted on the dome, small round handle on top, a tiny wisp of steam escaping at the bottom edge."
+    },
+    {
+      "id": "objet-truffe-v2",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "style_key": "object_style",
+      "prompt": "A precious black Périgord truffle: an irregular potato-like lump with a matte, dark brown-black rough skin made of tiny pyramid-shaped warts, one thin slice cut off showing the marbled beige and brown veined inside, resting on a small white porcelain dish, a few golden sparkles around it to show it is the treasure ingredient."
+    },
+    {
+      "id": "coup-de-main-manique-v2",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "style_key": "object_style",
+      "prompt": "A classic kitchen oven mitt seen flat from the front: thumb on one side, rounded mitten shape, thick quilted mint green fabric with a chili red trim at the cuff and a small hanging loop, puffy and protective, surrounded by a soft protective glow."
+    }
+  ],
+  "object_style": "Style: glossy 3D animated-movie prop render, a single chunky stylized object with soft rounded cartoon shapes and slightly exaggerated proportions, smooth glossy materials with strong specular reflections, warm orange key light from kitchen fires and cool blue rim light from steel, soft contact shadow, clean and colorful, high detail. Centered, isolated on a plain dark navy gradient background (#1E2A44), the object fills about 70% of the square frame. No people, no animals, no hands, no text, no letters, no numbers, no logo, no watermark.\nPalette accents: flame orange #FF6B1A, butter yellow #FFC23D, mint #2EC4B6, chili red #E0283C, porcelain white #F4F7FB."
+}
