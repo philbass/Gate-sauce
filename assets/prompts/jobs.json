@@ -158,6 +158,23 @@
         "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
       ],
       "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A young new kitchen helper woman with a blond ponytail, mint baseball cap worn forward (a cap with a visor, NOT a chef's toque), mint chef jacket, no neckerchief, holding a tasting spoon, innocent-looking side smile that might be hiding something."
+    },
+    {
+      "id": "avatar-01-chef-marcel-chibi",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "no_style": true,
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-foulard--gemini-3-pro-image-preview.jpg",
+        "assets/images/avatars/avatar-05-tonio--gemini-3-pro-image.jpg",
+        "assets/images/avatars/avatar-03-kenji--gemini-3-pro-image-preview.jpg",
+        "assets/images/avatars/avatar-06-mamie-odette--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "IMAGE 1 is Chef Marcel. IMAGES 2, 3 and 4 are other characters of the same game, and they set the target style.\nRedraw Chef Marcel so he matches IMAGES 2 to 4 exactly in proportions and style: the same chibi proportions with a big round head that is large relative to the body, the same big shiny eyes with bright highlights and the same eye size, the same soft rosy cheeks, the same smooth glossy render and skin shading, the same scale and framing in the square (bust from the chest up, centered, the face at the same size as theirs), the same plain dark navy gradient background, the same warm orange key light and cool blue rim light.\nKeep Chef Marcel's identity from IMAGE 1: plump man in his fifties, big curly grey handlebar moustache, grey eyebrows and grey hair on the sides, confident theatrical smile, huge puffy white toque, white double-breasted jacket with detailed metal buttons, red neckerchief tied in a neat knot with two pointed ends, bare hand holding a steel ladle up high.\nNo text, no letters, no logo, no watermark."
     }
   ]
 }
