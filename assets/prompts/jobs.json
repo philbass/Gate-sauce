@@ -419,6 +419,39 @@
       ],
       "style_key": "object_style",
       "prompt": "A thick quilted oven mitt in mint green with a chili red trim, puffy and protective, with a soft protective glow."
+    },
+    {
+      "id": "objet-cloche-v2",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "style_key": "object_style",
+      "prompt": "A plain polished silver restaurant serving cloche (dome cover) resting on a round white porcelain plate, smooth mirror-like dome with only soft warm orange and cool blue light reflections, no pattern or decoration painted on the dome, small round handle on top, a tiny wisp of steam escaping at the bottom edge."
+    },
+    {
+      "id": "objet-truffe-v2",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "style_key": "object_style",
+      "prompt": "A precious black Périgord truffle: an irregular potato-like lump with a matte, dark brown-black rough skin made of tiny pyramid-shaped warts, one thin slice cut off showing the marbled beige and brown veined inside, resting on a small white porcelain dish, a few golden sparkles around it to show it is the treasure ingredient."
+    },
+    {
+      "id": "coup-de-main-manique-v2",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "style_key": "object_style",
+      "prompt": "A classic kitchen oven mitt seen flat from the front: thumb on one side, rounded mitten shape, thick quilted mint green fabric with a chili red trim at the cuff and a small hanging loop, puffy and protective, surrounded by a soft protective glow."
     }
   ],
   "object_style": "Style: glossy 3D animated-movie prop render, a single chunky stylized object with soft rounded cartoon shapes and slightly exaggerated proportions, smooth glossy materials with strong specular reflections, warm orange key light from kitchen fires and cool blue rim light from steel, soft contact shadow, clean and colorful, high detail. Centered, isolated on a plain dark navy gradient background (#1E2A44), the object fills about 70% of the square frame. No people, no animals, no hands, no text, no letters, no numbers, no logo, no watermark.\nPalette accents: flame orange #FF6B1A, butter yellow #FFC23D, mint #2EC4B6, chili red #E0283C, porcelain white #F4F7FB."
