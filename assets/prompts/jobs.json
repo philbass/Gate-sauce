@@ -1,5 +1,4 @@
 {
-  "_relance": 1,
   "style": "Style: glossy 3D animated-movie render, chibi proportions (big round head, small chubby body, short limbs), huge shiny eyes with bright highlights, rosy cheeks, smooth glossy materials with strong specular reflections, soft subsurface skin, warm orange key light from kitchen fires and cool blue rim light from steel, shallow depth of field, clean and colorful, high detail, no text, no letters, no logo, no watermark.\nPalette: deep steel navy #1E2A44, flame orange #FF6B1A, butter yellow #FFC23D, mint #2EC4B6, chili red #E0283C, porcelain white #F4F7FB.",
   "models": [
     "gemini-3-pro-image-preview",
@@ -11,6 +10,20 @@
       "folder": "avatars",
       "aspect": "1:1",
       "prompt": "Glossy 3D animated-movie character render, chibi proportions, big shiny eyes, rosy cheeks, soft subsurface skin, warm orange key light and cool blue rim light. Bust portrait from the chest up, centered, facing slightly to the side, on a plain dark navy gradient background, square format, no text.\nCharacter: A proud head chef, plump man in his fifties, huge white chef's toque, curly handlebar moustache, white double-breasted chef jacket with silver buttons, red neckerchief, holding a ladle up high, confident theatrical smile."
+    },
+    {
+      "id": "avatar-01-chef-marcel-mix",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview",
+        "gemini-3-pro-image"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel--gemini-3-pro-image-preview.jpg",
+        "assets/images/avatars/avatar-01-chef-marcel--gemini-2.5-flash-image.png"
+      ],
+      "prompt": "Create one new image of the same chef character by combining the two reference images.\nFrom IMAGE 1 (first reference), keep exactly: the face and head (face shape, big curly grey handlebar moustache, grey eyebrows, nose, rosy cheeks, confident theatrical smile, eyes looking at the viewer), the tall puffy toque, the glossy plastic-toy render quality with strong specular highlights, and the framing (bust from the chest up, body filling the bottom of the frame, not cut off flat).\nFrom IMAGE 2 (second reference), take: the bare hand with natural skin and visible fingers (no glove) holding the ladle up, the detailed metal buttons with engraved rims on the double-breasted jacket, and the red neckerchief neatly tied in a knot with two pointed ends.\nMake the eyes slightly larger and shinier, chibi-style. Plain dark navy gradient background, square format, warm orange key light and cool blue rim light. No text, no letters, no logo, no watermark."
     }
   ]
 }

@@ -47,9 +47,15 @@ def image_models(key):
     return sorted(m["name"].split("/")[-1] for m in data.get("models", []) if "image" in m["name"])
 
 
-def generate(key, model, prompt, aspect):
+def generate(key, model, prompt, aspect, refs=()):
+    parts = []
+    for ref in refs:
+        path = ROOT / ref
+        mime = "image/jpeg" if path.suffix.lower() in (".jpg", ".jpeg") else "image/png"
+        parts.append({"inlineData": {"mimeType": mime, "data": base64.b64encode(path.read_bytes()).decode()}})
+    parts.append({"text": prompt})
     body = {
-        "contents": [{"parts": [{"text": prompt}]}],
+        "contents": [{"parts": parts}],
         "generationConfig": {
             "responseModalities": ["IMAGE"],
             "imageConfig": {"aspectRatio": aspect},
@@ -85,9 +91,9 @@ def main():
             target = OUT / job["folder"] / f"{job['id']}--{model}.png"
             if target.exists():
                 continue
-            prompt = style + "\n" + job["prompt"]
+            prompt = job["prompt"] if job.get("no_style") else style + "\n" + job["prompt"]
             try:
-                img, mime = generate(key, model, prompt, job.get("aspect", "1:1"))
+                img, mime = generate(key, model, prompt, job.get("aspect", "1:1"), job.get("refs", []))
                 if "png" not in mime:
                     target = target.with_suffix("." + mime.split("/")[-1].replace("jpeg", "jpg"))
                 target.parent.mkdir(parents=True, exist_ok=True)
