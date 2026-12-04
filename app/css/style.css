@@ -334,3 +334,4 @@ p { margin: 0; }
 .netwarn { padding: 8px 12px; border-radius: 14px; background: rgba(224,40,60,.18); color: #FFD0D5; font-weight: 800; font-size: 14px; text-align: center; }
 .scanner { position: absolute; inset: 0; background: rgba(10,14,26,.7); display: flex; align-items: flex-end; justify-content: center; }
 .scanner video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 20px; background: #000; }
+.home .sharegame { position: absolute; top: calc(16px + var(--safe-top)); right: 16px; z-index: 2; min-height: 44px; padding: 0 14px; border-radius: 22px; font-family: var(--text); font-weight: 800; font-size: 16px; }

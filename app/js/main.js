@@ -10,7 +10,7 @@ import { play, buzz, configure, unlock } from './sound.js';
 import { rulesHtml } from './rules.js';
 import { OnlineTable, isConfigured, serverNow, CODE_RE } from './table.js';
 
-const VERSION = '0.2.0';
+const VERSION = '0.2.1';
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
 
@@ -58,6 +58,7 @@ const ICON = {
   eye: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
   lock: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9FB0CC" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
   timer: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FF6B1A" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg>',
+  share: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FE0D3" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>',
   close: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F4F7FB" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 
@@ -82,6 +83,7 @@ const SCREENS = {
   home: () => `
   <div class="screen home">
     <div class="shade"></div>
+    <button class="btn sec sharegame" data-act="shareGame" aria-label="Partager le jeu">${ICON.share} Partager</button>
     <h1 style="margin:0"><img class="logo" src="img/accueil/logo.webp" alt="Gâte-Sauce"></h1>
     <div class="actions">
       <button class="btn fl big" data-act="go" data-to="jouer">${ICON.play} JOUER</button>
@@ -988,6 +990,7 @@ const ACTIONS = {
   },
   scan: () => { play('tap'); openScanner(); },
   share: () => shareLink(),
+  shareGame: () => { play('tap'); shareGame(); },
   nameOk: () => {
     const v = (document.getElementById('pname')?.value || '').trim().slice(0, 14);
     if (!v) { document.getElementById('pname')?.focus(); return; }
@@ -1185,6 +1188,19 @@ function startPhaseChrono() {
     stopChrono();
     tickChrono();
   }
+}
+
+/** Partager l'appli elle-même (accueil). */
+async function shareGame() {
+  const url = `${location.origin}${location.pathname}`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'Gâte-Sauce', text: 'Gâte-Sauce : un jeu d\'ambiance en cuisine, de 4 à 8 joueurs, chacun sur son téléphone. Viens jouer !', url });
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    toast('Lien du jeu copié : colle-le dans un message.', 1800, 'mint');
+  } catch { /* partage annulé */ }
 }
 
 async function shareLink() {
