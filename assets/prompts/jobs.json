@@ -175,6 +175,20 @@
         "assets/images/avatars/avatar-06-mamie-odette--gemini-3-pro-image.jpg"
       ],
       "prompt": "IMAGE 1 is Chef Marcel. IMAGES 2, 3 and 4 are other characters of the same game, and they set the target style.\nRedraw Chef Marcel so he matches IMAGES 2 to 4 exactly in proportions and style: the same chibi proportions with a big round head that is large relative to the body, the same big shiny eyes with bright highlights and the same eye size, the same soft rosy cheeks, the same smooth glossy render and skin shading, the same scale and framing in the square (bust from the chest up, centered, the face at the same size as theirs), the same plain dark navy gradient background, the same warm orange key light and cool blue rim light.\nKeep Chef Marcel's identity from IMAGE 1: plump man in his fifties, big curly grey handlebar moustache, grey eyebrows and grey hair on the sides, confident theatrical smile, huge puffy white toque, white double-breasted jacket with detailed metal buttons, red neckerchief tied in a neat knot with two pointed ends, bare hand holding a steel ladle up high.\nNo text, no letters, no logo, no watermark."
+    },
+    {
+      "id": "avatar-01-chef-marcel-v2",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-05-tonio--gemini-3-pro-image.jpg",
+        "assets/images/avatars/avatar-03-kenji--gemini-3-pro-image-preview.jpg"
+      ],
+      "prompt": "The reference images show the approved look of this game's character avatars. Create a NEW character in exactly the same style: same chibi proportions with a big round head large relative to the body, same big shiny eyes with bright highlights and the same eye size, same rosy cheeks and skin shading, same glossy 3D animated-movie render, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same face size in the square frame. Hands are bare with natural skin.\nCharacter: A proud head chef, plump cheerful man in his fifties with a round face, big curly grey handlebar moustache with tips curled up, thick grey eyebrows, short grey hair on the sides, huge puffy white chef's toque, white double-breasted chef jacket with detailed metal buttons, red neckerchief tied in a neat knot with two pointed ends, holding a steel ladle up high in one hand, confident theatrical smile showing a few teeth."
     }
   ]
 }
