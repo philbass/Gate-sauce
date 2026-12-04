@@ -47,7 +47,7 @@ def image_models(key):
     return sorted(m["name"].split("/")[-1] for m in data.get("models", []) if "image" in m["name"])
 
 
-def generate(key, model, prompt, aspect, refs=()):
+def generate(key, model, prompt, aspect, refs=(), size=None):
     parts = []
     for ref in refs:
         path = ROOT / ref
@@ -61,6 +61,8 @@ def generate(key, model, prompt, aspect, refs=()):
             "imageConfig": {"aspectRatio": aspect},
         },
     }
+    if size:  # "1K", "2K" ou "4K" (modèles gemini-3-pro-image)
+        body["generationConfig"]["imageConfig"]["imageSize"] = size
     data = call(f"{API}/models/{model}:generateContent", key, body)
     for cand in data.get("candidates", []):
         for part in cand.get("content", {}).get("parts", []):
@@ -93,7 +95,7 @@ def main():
                 continue
             prompt = job["prompt"] if job.get("no_style") else cfg[job.get("style_key", "style")] + "\n" + job["prompt"]
             try:
-                img, mime = generate(key, model, prompt, job.get("aspect", "1:1"), job.get("refs", []))
+                img, mime = generate(key, model, prompt, job.get("aspect", "1:1"), job.get("refs", []), job.get("size"))
                 if "png" not in mime:
                     target = target.with_suffix("." + mime.split("/")[-1].replace("jpeg", "jpg"))
                 target.parent.mkdir(parents=True, exist_ok=True)
