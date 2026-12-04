@@ -83,6 +83,7 @@ p { margin: 0; }
 .home .actions { position: absolute; left: 0; right: 0; bottom: calc(64px + var(--safe-bottom)); padding: 0 40px; display: flex; flex-direction: column; gap: 16px; }
 .home .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .home .grid2 .btn { font-family: var(--text); font-weight: 800; font-size: 18px; min-height: 54px; border-radius: 18px; }
+@media (max-height: 780px) { .home .logo { top: auto; bottom: calc(196px + var(--safe-bottom)); width: min(72%, 300px); } }
 .home .foot { position: absolute; left: 0; right: 0; bottom: calc(22px + var(--safe-bottom)); text-align: center; font-size: 15px; font-weight: 600; color: var(--muted); }
 
 /* En-têtes */
