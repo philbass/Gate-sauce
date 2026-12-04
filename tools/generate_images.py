@@ -89,7 +89,7 @@ def main():
     for job in cfg["jobs"]:
         for model in job.get("models", cfg["models"]):
             target = OUT / job["folder"] / f"{job['id']}--{model}.png"
-            if target.exists():
+            if any(target.with_suffix(ext).exists() for ext in (".png", ".jpg", ".jpeg", ".webp")):
                 continue
             prompt = job["prompt"] if job.get("no_style") else style + "\n" + job["prompt"]
             try:
