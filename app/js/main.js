@@ -10,7 +10,7 @@ import { play, buzz, configure, unlock } from './sound.js';
 import { rulesHtml } from './rules.js';
 import { OnlineTable, isConfigured, serverNow, CODE_RE } from './table.js';
 
-const VERSION = '0.2.1';
+const VERSION = '0.2.2';
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
 
@@ -74,10 +74,30 @@ function render() {
   const keep = rendered === screen && prev ? prev.scrollTop : 0;
   $app.innerHTML = fn();
   rendered = screen;
+  fitScreen();
   const sc = $app.querySelector('.screen');
   if (sc && keep) sc.scrollTop = keep;
   tickChrono();
 }
+
+// Adapte l'écran à la hauteur du téléphone : resserre la mise en page par paliers
+// (classes d1, d2, d3) tant que le contenu dépasse. Au-delà, l'écran défile.
+const FIT = new Set(['jouer', 'salon', 'role', 'announce', 'board', 'serviceEnd', 'over']);
+function fitScreen() {
+  const sc = $app.querySelector('.screen');
+  if (!sc) return;
+  sc.classList.remove('d1', 'd2', 'd3');
+  if (!FIT.has(rendered)) return;
+  sc.style.zoom = '';
+  for (let d = 1; d <= 3 && sc.scrollHeight > sc.clientHeight + 1; d++) sc.classList.add(`d${d}`);
+  // Dernier recours sur les très petits écrans : on réduit légèrement l'ensemble.
+  for (let z = 0.96; z >= 0.8 && sc.scrollHeight > sc.clientHeight + 1; z -= 0.04) sc.style.zoom = z.toFixed(2);
+}
+let fitRaf = 0;
+const refit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitScreen); };
+window.addEventListener('resize', refit);
+window.visualViewport?.addEventListener('resize', refit);
+document.fonts?.ready.then(refit);
 
 const SCREENS = {
   home: () => `
@@ -100,13 +120,13 @@ const SCREENS = {
     <div class="topbar"><button class="btn sec ic" data-act="go" data-to="home" aria-label="Retour à l'accueil">${ICON.back}</button><h1>Jouer</h1></div>
     <section class="mode friends">
       <div class="row between">
-        <div><h2 style="color:var(--menthe-light)">Entre amis</h2><p class="muted small">4 à 8 joueurs, chacun son téléphone</p></div>
-        <div class="row" style="gap:0;padding-left:12px">${['lina', 'kenji', 'fatou'].map((c) => av(c, 44, 'border:3px solid #22305A;margin-left:-12px')).join('')}</div>
+        <div><h2 style="color:var(--menthe-light)">Entre amis</h2><p class="muted small x1">4 à 8 joueurs, chacun son téléphone</p></div>
+        <div class="row x1" style="gap:0;padding-left:12px">${['lina', 'kenji', 'fatou'].map((c) => av(c, 44, 'border:3px solid #22305A;margin-left:-12px')).join('')}</div>
       </div>
       ${friendsHtml()}
     </section>
     <section class="mode ai">
-      <div><h2 style="color:var(--beurre)">Contre l'IA</h2><p class="muted small">Seul face aux cuisiniers de l'ordinateur</p></div>
+      <div><h2 style="color:var(--beurre)">Contre l'IA</h2><p class="muted small x1">Seul face aux cuisiniers de l'ordinateur</p></div>
       <div class="field"><span style="font-weight:700;font-size:16px">Ton cuisinier</span>
         <div class="cooks">${COOKS.map((c) => `<button data-act="cook" data-id="${c.id}" aria-pressed="${settings.cook === c.id}" aria-label="${esc(c.name)}">${av(c.id, 52)}<span>${esc(c.name.replace('Chef ', '').replace('Mamie ', ''))}</span></button>`).join('')}</div>
       </div>
@@ -121,7 +141,7 @@ const SCREENS = {
       <div class="field"><span style="font-weight:700;font-size:16px">Niveau des cuisiniers</span>
         <div class="seg">${LEVELS.map((l) => `<button data-act="level" data-id="${l.id}" aria-pressed="${settings.level === l.id}">${l.name}</button>`).join('')}</div>
       </div>
-      <button class="btn bu" data-act="start" style="min-height:58px;font-size:24px">Lancer la partie</button>
+      <button class="btn bu mbtn" data-act="start" style="min-height:58px;font-size:24px">Lancer la partie</button>
     </section>
     ${ui.lobbySheet ? lobbySheetHtml() : ''}
   </div>`,
@@ -166,7 +186,7 @@ const SCREENS = {
     </div>
     <div class="panel" style="display:flex;flex-direction:column;gap:10px">
       <div class="row between"><h2 style="font-size:22px">Coup d'œil</h2><span style="font-weight:800;color:var(--beurre)">${open ? `${Math.ceil(ui.peekLeft)} s` : 'refermées'}</span></div>
-      <p class="muted small">${open ? 'Retiens ce qu\'il y a sous tes cloches. Elles vont se refermer et se mélanger.' : 'Tes cloches sont refermées et mélangées. Ton mémo te rappelle ce que tu as.'}</p>
+      <p class="muted small x1">${open ? 'Retiens ce qu\'il y a sous tes cloches. Elles vont se refermer et se mélanger.' : 'Tes cloches sont refermées et mélangées. Ton mémo te rappelle ce que tu as.'}</p>
       <div class="peek-grid" style="grid-template-columns:repeat(${Math.max(me.dealt.length, 2)},minmax(0,1fr))">
         ${me.dealt.map((c) => open ? tile(c) : `<div class="tile"><div class="pic closed"><img src="${CLOCHE}" alt="Cloche fermée"></div><span>&nbsp;</span></div>`).join('')}
       </div>
@@ -189,7 +209,7 @@ const SCREENS = {
     return `
   <div class="screen">
     <div class="row between"><span class="svc">Service ${G.service} / ${SERVICES}</span><span class="muted" style="font-weight:700">Annonces</span></div>
-    <div><h1 style="font-size:32px">Qu'as-tu en cuisine ?</h1><p class="muted">Tout le monde verra ton annonce. Tu as le droit de mentir.</p></div>
+    <div><h1 style="font-size:32px">Qu'as-tu en cuisine ?</h1><p class="muted x1">Tout le monde verra ton annonce. Tu as le droit de mentir.</p></div>
     <div class="memo">${ICON.lock}<span>Mon mémo : ${memoText(me)}</span></div>
     <section class="panel" style="display:flex;flex-direction:column;gap:10px">
       <div class="row"><img src="${TRUFFE_IMG}" alt="" style="width:44px;height:44px;border-radius:12px;object-fit:cover"><h2 style="font-size:22px">Truffes</h2></div>
@@ -205,7 +225,7 @@ const SCREENS = {
       </div>
     </section>
     <div class="others">
-      ${G.players.filter((p) => p.id !== ME).map((p) => `<div class="row">${av(p.cook, 34)}<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}</span>${p.announce ? `<span class="say">${annText(p.announce)}</span>` : '<span class="wait">réfléchit…</span>'}</div>`).join('')}
+      ${G.players.filter((p) => p.id !== ME).map((p) => `<div class="row">${av(p.cook, 34)}<span class="nm" style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}</span>${p.announce ? `<span class="say"><span class="lng">${annText(p.announce)}</span><span class="sht"><span class="chip"><img class="ci" src="${TRUFFE_IMG}" alt="">${p.announce.truffes}</span><span class="chip ${p.announce.souffle ? 'warn' : ''}"><img class="ci" src="img/objets/souffle.webp" alt="">${p.announce.souffle ? 'oui' : 'non'}</span></span></span>` : '<span class="wait">réfléchit…</span>'}</div>`).join('')}
     </div>
     <div class="grow"></div>
     <div class="chrono" id="chrono"></div>
@@ -258,9 +278,9 @@ function friendsHtml() {
   }
   const busy = ui.net === 'busy';
   return `
-      <button class="btn fl" data-act="create" style="min-height:58px;font-size:24px" ${busy ? 'disabled' : ''}>Créer une table</button>
+      <button class="btn fl mbtn" data-act="create" style="min-height:58px;font-size:24px" ${busy ? 'disabled' : ''}>Créer une table</button>
       <div class="joinrow">
-        <div class="field" style="flex:1"><label for="tcode">Code de la table</label><input id="tcode" class="code-in" maxlength="4" placeholder="ex. TRUF" value="${esc(ui.code || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
+        <div class="field" style="flex:1"><label for="tcode" class="x1">Code de la table</label><input id="tcode" aria-label="Code de la table" class="code-in" maxlength="4" placeholder="ex. TRUF" value="${esc(ui.code || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
         <button class="btn sec" data-act="join" style="font-size:19px" ${busy ? 'disabled' : ''}>Rejoindre</button>
       </div>
       <button class="linkbtn row" style="justify-content:center;gap:8px" data-act="scan">${ICON_SCAN} Scanner le QR code d'un ami</button>
@@ -295,7 +315,7 @@ function salonHtml() {
       <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
         <span class="small muted" style="font-weight:700">Code de la table</span>
         <span class="code">${T.code}</span>
-        <span class="small muted">Les autres tapent ce code ou scannent le QR.</span>
+        <span class="small muted x1">Les autres tapent ce code ou scannent le QR.</span>
       </div>
       <button class="qr" data-act="share" aria-label="QR code de la table, toucher pour partager le lien">${qrSvg(T.joinUrl)}</button>
     </div>
@@ -316,7 +336,7 @@ function salonHtml() {
       ${host && n < MAX_PLAYERS ? `<button class="addai" data-act="addAI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC23D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une IA</button>` : ''}
     </div>
     <div class="grow"></div>
-    <p class="center small muted">${SERVICES} services · ${T.meta.chrono !== false ? '20 s pour choisir' : 'sans chrono'} · IA niveau ${esc(lvl.name)} · rôles tirés au hasard</p>
+    <p class="center small muted x1">${SERVICES} services · ${T.meta.chrono !== false ? '20 s pour choisir' : 'sans chrono'} · IA niveau ${esc(lvl.name)} · rôles tirés au hasard</p>
     ${host
       ? `<button class="btn fl big" data-act="startOnline" ${T.canStart() ? '' : 'disabled'}>${n < 4 ? `Encore ${plural(4 - n, 'cuisinier')}` : 'Lancer le service'}</button>`
       : `<div class="panel center" style="font-weight:800">${n < 4 ? `Il faut au moins 4 cuisiniers (${n} pour l'instant).<br>` : ''}En attente du lancement par ${esc(hostSeat ? hostSeat.name : "l'hôte")}…</div>`}
@@ -471,11 +491,11 @@ function seatHtml(p, { canLift, tasting, holder }) {
   <div class="seat ${p.id === holder ? 'hot' : ''} ${p.paused || p.plonge ? 'out' : ''}">
     ${bubble}
     <div class="who">${av(p.cook, 36)}<div style="min-width:0">
-      <div class="name">${esc(p.name)}</div>
+      <div class="nrow"><div class="name">${esc(p.name)}</div><span class="chip gold x-pl">${plateVal}</span></div>
       <div class="chips">${ann ? `<span class="chip" aria-label="${plural(ann.truffes, 'truffe')} annoncée${ann.truffes > 1 ? 's' : ''}"><img class="ci" src="${TRUFFE_IMG}" alt="">${ann.truffes}</span><span class="chip ${ann.souffle ? 'warn' : ''}" aria-label="soufflé annoncé : ${ann.souffle ? 'oui' : 'non'}"><img class="ci" src="img/objets/souffle.webp" alt="">${ann.souffle ? 'oui' : 'non'}</span>` : ''}</div>
     </div></div>
     <div class="cloches">${cloches}${p.revealed.map(miniCard).join('')}</div>
-    <div class="chips">${status.join('')}<span class="chip gold">assiette ${plateVal}</span><span class="chip">total ${p.points}</span>${hasManique(p.plate) ? '<span class="chip mint">manique</span>' : ''}${p.renvoyes ? `<span class="chip warn">renvoyé ×${p.renvoyes}</span>` : ''}</div>
+    <div class="chips st">${status.join('')}<span class="chip gold">assiette ${plateVal}</span><span class="chip tot">total ${p.points}</span>${hasManique(p.plate) ? '<span class="chip mint">manique</span>' : ''}${p.renvoyes ? `<span class="chip warn">renvoyé ×${p.renvoyes}</span>` : ''}</div>
   </div>`;
 }
 
@@ -490,7 +510,7 @@ function myAreaHtml(me, holder) {
       <span class="pts">${plateVal} pts</span>
     </div>
     <div class="plate">${me.plate.length ? me.plate.map((c) => `<div class="card" title="${esc(cardLabel(c))}"><img src="${cardImage(c)}" alt="${esc(cardLabel(c))}">${c.kind === 'plat' ? `<span class="badge">${c.value}</span>` : c.kind === 'condiment' ? `<span class="badge">+${c.bonus}</span>` : c.kind === 'sauce' ? '<span class="badge">×2</span>' : ''}</div>`).join('') : '<span class="empty">Vide pour l\'instant</span>'}</div>
-    <div class="chips"><span class="chip gold">menu ${d}/${MENU_SIZE}</span>${hasManique(me.plate) ? '<span class="chip mint">manique</span>' : ''}<span class="chip ${me.renvoyes ? 'warn' : ''}">renvoyés ${me.renvoyes}/${PLONGE_AT}</span><span class="chip">total ${me.points}</span>${me.paused ? '<span class="chip warn">en pause</span>' : ''}${me.plonge ? '<span class="chip warn">à la plonge</span>' : ''}${me.announce ? `<span class="chip">annonce : ${plural(me.announce.truffes, 'truffe')}, soufflé ${me.announce.souffle ? 'oui' : 'non'}</span>` : ''}</div>
+    <div class="chips"><span class="chip gold">menu ${d}/${MENU_SIZE}</span>${hasManique(me.plate) ? '<span class="chip mint">manique</span>' : ''}<span class="chip ${me.renvoyes ? 'warn' : ''}">renvoyés ${me.renvoyes}/${PLONGE_AT}</span><span class="chip">total ${me.points}</span>${me.paused ? '<span class="chip warn">en pause</span>' : ''}${me.plonge ? '<span class="chip warn">à la plonge</span>' : ''}${me.announce ? `<span class="chip x-ann">annonce : ${plural(me.announce.truffes, 'truffe')}, soufflé ${me.announce.souffle ? 'oui' : 'non'}</span>` : ''}</div>
     <div class="memo" style="padding:6px 10px">${ICON.lock}<span>Mes cloches : ${memoText(me)}</span></div>
     <div class="cloches">${me.hand.map(() => `<span class="clo"><img class="c" src="${CLOCHE}" alt="Ma cloche"></span>`).join('')}${me.revealed.map(miniCard).join('')}</div>
   </section>`;
@@ -545,7 +565,7 @@ function serviceEndHtml() {
       <div class="r head"><span></span><span>Cuisinier</span><span style="text-align:right">Points</span><span style="text-align:center">Renv.</span></div>
       ${rows.map((p) => `<div class="r">${av(p.cook, 40)}<div style="min-width:0"><div style="font-weight:800;font-size:15px;line-height:1.1">${esc(listName(p))}</div><div class="small muted" style="font-size:12px">${noteOf(p)}</div></div><span class="num">${p.gain}</span><span class="renv ${p.renvoyes ? 'bad' : ''}">${p.renvoyes}</span></div>`).join('')}
     </section>
-    <p class="center muted">Service ${G.service + 1} : ${plural(handSize(G.service + 1), 'cloche')} chacun. Les cloches restantes sont remélangées.</p>
+    <p class="center muted x1">Service ${G.service + 1} : ${plural(handSize(G.service + 1), 'cloche')} chacun. Les cloches restantes sont remélangées.</p>
     <div class="grow"></div>
     ${online() && !T.isHost
       ? `<button class="btn fl big" disabled>En attente de ${esc(hostName())}…</button>`
@@ -568,19 +588,19 @@ function overHtml() {
   const bg = w === 'B' ? 'radial-gradient(circle at 50% 18%, #1E6A64 0%, #1A3A4A 40%, #151E33 100%)' : 'radial-gradient(circle at 50% 18%, #6A1E2A 0%, #33182F 40%, #151E33 100%)';
   return `
   <div class="screen" style="background:${bg}">
-    <div class="center" style="display:flex;flex-direction:column;align-items:center;gap:4px">
-      <img src="${img}" alt="" style="width:104px;height:104px;border-radius:24px;object-fit:cover;filter:drop-shadow(0 0 24px rgba(255,194,61,.5))">
+    <div class="center over-head" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <img class="hero" src="${img}" alt="" style="width:104px;height:104px;border-radius:24px;object-fit:cover;filter:drop-shadow(0 0 24px rgba(255,194,61,.5))">
       <span class="kicker" style="color:var(--beurre)">${kicker}</span>
       <h1 style="font-size:38px;line-height:1.05;color:#fff;text-shadow:0 3px 0 ${w === 'B' ? '#17867C' : '#9E1527'}">${w === 'B' ? 'La Brigade gagne' : 'Les Gâte-Sauce gagnent'}</h1>
-      <span class="small" style="color:#FFE3E6">${sub}</span>
+      <span class="small x2" style="color:#FFE3E6">${sub}</span>
       <span style="font-family:var(--title);font-size:22px;color:${won ? 'var(--menthe-light)' : '#FF8A96'};margin-top:4px">${won ? 'Tu as gagné !' : 'Tu as perdu…'}</span>
     </div>
     ${chef ? `<div class="chef-card">${av(chef.cook, 56)}<div style="flex:1"><div class="kicker" style="font-size:13px;letter-spacing:1px">Chef du soir</div><div style="font-family:var(--title);font-size:24px;line-height:1.1">${esc(listName(chef))} · ${finalScore(chef)} pts</div></div></div>` : ''}
     <h2 style="font-size:20px">Les rôles révélés</h2>
-    <div style="display:flex;flex-direction:column;gap:6px">
+    <div class="roles" style="display:flex;flex-direction:column;gap:6px">
       ${rows.map((p) => `<div class="row" style="padding:4px 10px;border-radius:16px;background:rgba(36,52,92,.85)">${av(p.cook, 38)}<span style="flex:1;font-weight:800;font-size:15px">${esc(listName(p))}</span><span class="tag ${p.role}">${p.role === 'B' ? 'Brigade' : 'Gâte-Sauce'}</span><span style="width:54px;text-align:right;font-family:var(--title);font-size:18px;color:var(--beurre)">${finalScore(p)}</span></div>`).join('')}
     </div>
-    <p class="center muted small">Score = points des assiettes − 10 par plat renvoyé.</p>
+    <p class="center muted small x1">Score = points des assiettes − 10 par plat renvoyé.</p>
     <div class="grow"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       ${online()
