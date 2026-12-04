@@ -145,6 +145,19 @@
         "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
       ],
       "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A young new kitchen helper woman with a blond ponytail, mint cap, mint chef jacket, holding a tasting spoon, innocent-looking side smile that might be hiding something."
+    },
+    {
+      "id": "avatar-08-zoe-casquette",
+      "folder": "avatars",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image",
+        "gemini-3-pro-image-preview"
+      ],
+      "refs": [
+        "assets/images/avatars/avatar-01-chef-marcel-retouche--gemini-3-pro-image.jpg"
+      ],
+      "prompt": "The reference image shows the approved look of this game's character avatars. Create a NEW, different character in exactly the same style: same glossy 3D animated-movie render, same chibi proportions and head size, same big shiny eyes, same skin shading, same warm orange key light and cool blue rim light, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same scale in the square frame. Hands, if visible, are bare with natural skin. Do not copy the chef's face, moustache, toque or ladle unless the description asks for them.\nCharacter: A young new kitchen helper woman with a blond ponytail, mint baseball cap worn forward (a cap with a visor, NOT a chef's toque), mint chef jacket, no neckerchief, holding a tasting spoon, innocent-looking side smile that might be hiding something."
     }
   ]
 }
