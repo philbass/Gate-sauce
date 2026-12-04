@@ -1,8 +1,9 @@
 // Service worker : l'appli marche hors ligne une fois ouverte.
-const CACHE = 'gate-sauce-v0.1.0';
+const CACHE = 'gate-sauce-v0.2.0';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/style.css',
   'js/main.js', 'js/engine.js', 'js/ai.js', 'js/cards.js', 'js/cooks.js', 'js/sound.js', 'js/rules.js',
+  'js/view.js', 'js/host.js', 'js/table.js', 'js/firebase-config.js',
   'img/accueil/decor.webp', 'img/accueil/logo.webp', 'img/objets/cloche.webp', 'img/objets/louche.webp',
 ];
 

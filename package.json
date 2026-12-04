@@ -6,6 +6,15 @@
   "scripts": {
     "test": "node --test tests/*.test.mjs",
     "sim": "node tests/simulate.mjs",
-    "serve": "python3 -m http.server 8080 --directory app"
+    "serve": "python3 -m http.server 8080 --directory app",
+    "emu": "firebase emulators:start --project demo-gate-sauce --only database,auth",
+    "e2e": "node tests/e2e/online.e2e.mjs",
+    "vendor": "node tools/vendor/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "13.4.0",
+    "firebase-tools": "^15.38.1",
+    "qrcode-generator": "2.0.4"
   }
 }
