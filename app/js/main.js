@@ -1,15 +1,16 @@
-// Gâte-Sauce : écrans et déroulement du mode « Contre l'IA ».
+// Gâte-Sauce : écrans et déroulement des modes « Contre l'IA » et « Entre amis ».
 import {
   createGame, apply, pendingFor, legalTargets, legalTastes, timeoutAction, plateScore,
-  distinctPlats, hasManique, finalScore, MENU_SIZE, SERVICES, PLONGE_AT, handSize,
+  distinctPlats, hasManique, finalScore, MENU_SIZE, SERVICES, PLONGE_AT, handSize, MAX_PLAYERS,
 } from './engine.js';
 import { createBrain, decide, observe, line } from './ai.js';
 import { COOKS, COOK_BY_ID, LEVELS, avatarUrl } from './cooks.js';
 import { cardImage, cardLabel, cardShort } from './cards.js';
 import { play, buzz, configure, unlock } from './sound.js';
 import { rulesHtml } from './rules.js';
+import { OnlineTable, isConfigured, serverNow, CODE_RE } from './table.js';
 
-const VERSION = '0.1.0';
+const VERSION = '0.2.0';
 const $app = document.getElementById('app');
 const $layer = document.getElementById('layer');
 
@@ -26,11 +27,13 @@ configure(settings);
 let screen = 'home';
 let G = null; // état du moteur
 let brains = [];
-const ME = 0;
+let ME = 0; // ma place à la table (0 contre l'IA, attribuée par l'hôte entre amis)
+let T = null; // table en ligne (mode « Entre amis »)
+const online = () => !!T;
 let lastSeq = 0;
 let ui = freshUi();
 function freshUi() {
-  return { peekLeft: 0, peekTimer: null, ann: null, bubbles: {}, deadline: null, autoStop: false, busy: false, lastOwner: null, sheet: null, confirmQuit: false };
+  return { peekLeft: 0, peekTimer: null, ann: null, bubbles: {}, deadline: null, autoStop: false, busy: false, lastOwner: null, sheet: null, confirmQuit: false, waiting: false, svc: 0, saySeq: 0 };
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -98,7 +101,7 @@ const SCREENS = {
         <div><h2 style="color:var(--menthe-light)">Entre amis</h2><p class="muted small">4 à 8 joueurs, chacun son téléphone</p></div>
         <div class="row" style="gap:0;padding-left:12px">${['lina', 'kenji', 'fatou'].map((c) => av(c, 44, 'border:3px solid #22305A;margin-left:-12px')).join('')}</div>
       </div>
-      <p class="soon">Bientôt : la table en ligne avec code et QR code arrive à l'étape suivante.</p>
+      ${friendsHtml()}
     </section>
     <section class="mode ai">
       <div><h2 style="color:var(--beurre)">Contre l'IA</h2><p class="muted small">Seul face aux cuisiniers de l'ordinateur</p></div>
@@ -118,6 +121,7 @@ const SCREENS = {
       </div>
       <button class="btn bu" data-act="start" style="min-height:58px;font-size:24px">Lancer la partie</button>
     </section>
+    ${ui.lobbySheet ? lobbySheetHtml() : ''}
   </div>`,
 
   rules: () => `
@@ -168,7 +172,10 @@ const SCREENS = {
       ${open ? '' : `<div class="memo">${ICON.lock}<span>Mon mémo : ${memoText(me)}</span></div>`}
     </div>
     <div class="grow"></div>
-    <button class="btn fl big" data-act="ready">${open ? 'C\'est retenu !' : 'Aux annonces !'}</button>
+    <div class="chrono" id="chrono"></div>
+    ${online() && (me.ready || ui.waiting)
+      ? `<button class="btn fl big" disabled>En attente des autres…</button><p class="center small muted">${waitingNames('ready')}</p>`
+      : `<button class="btn fl big" data-act="ready">${open ? 'C\'est retenu !' : 'Aux annonces !'}</button>`}
   </div>`;
   },
 
@@ -176,7 +183,7 @@ const SCREENS = {
     const me = P(ME);
     const max = me.hand.length;
     const a = ui.ann;
-    const done = !!me.announce;
+    const done = !!me.announce || ui.waiting;
     return `
   <div class="screen">
     <div class="row between"><span class="svc">Service ${G.service} / ${SERVICES}</span><span class="muted" style="font-weight:700">Annonces</span></div>
@@ -199,10 +206,12 @@ const SCREENS = {
       ${G.players.filter((p) => p.id !== ME).map((p) => `<div class="row">${av(p.cook, 34)}<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}</span>${p.announce ? `<span class="say">${annText(p.announce)}</span>` : '<span class="wait">réfléchit…</span>'}</div>`).join('')}
     </div>
     <div class="grow"></div>
+    <div class="chrono" id="chrono"></div>
     <button class="btn fl big" data-act="announce" ${done ? 'disabled' : ''}>${done ? 'En attente des autres…' : 'Annoncer'}</button>
   </div>`;
   },
 
+  salon: () => salonHtml(),
   board: () => boardHtml(),
   serviceEnd: () => serviceEndHtml(),
   over: () => overHtml(),
@@ -237,6 +246,150 @@ function miniCard(c) {
   return `<span class="mini" title="${esc(cardLabel(c))}"><img src="${cardImage(c)}" alt="${esc(cardLabel(c))}">${b}</span>`;
 }
 
+// ---------- Entre amis : accueil et salon ----------
+const ICON_SCAN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5FE0D3" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M4 12h16"/></svg>';
+const ICON_SLIDERS = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2EC4B6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>';
+
+function friendsHtml() {
+  if (!isConfigured()) {
+    return '<p class="soon">Le jeu entre amis attend encore sa connexion en ligne (Firebase). Il arrive très bientôt !</p>';
+  }
+  const busy = ui.net === 'busy';
+  return `
+      <button class="btn fl" data-act="create" style="min-height:58px;font-size:24px" ${busy ? 'disabled' : ''}>Créer une table</button>
+      <div class="joinrow">
+        <div class="field" style="flex:1"><label for="tcode">Code de la table</label><input id="tcode" class="code-in" maxlength="4" placeholder="ex. TRUF" value="${esc(ui.code || '')}" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"></div>
+        <button class="btn sec" data-act="join" style="font-size:19px" ${busy ? 'disabled' : ''}>Rejoindre</button>
+      </div>
+      <button class="linkbtn row" style="justify-content:center;gap:8px" data-act="scan">${ICON_SCAN} Scanner le QR code d'un ami</button>
+      ${ui.netError ? `<p class="err" role="alert">${esc(ui.netError)}</p>` : ''}
+      ${busy ? '<p class="center muted small">Connexion à la cuisine…</p>' : ''}`;
+}
+
+function seatTag(s) {
+  const cook = COOK_BY_ID[s.cook];
+  if (s.ai) return { cls: 'ai', txt: `IA · ${cook?.trait || 'cuisinier'}` };
+  const short = cook ? cook.name.replace('Chef ', '').replace('Mamie ', '') : '';
+  const parts = s.key === T.meta.host ? ['Hôte', short] : [cook ? cook.name : ''];
+  if (!T.online[s.key]) return { cls: 'wait', txt: `${parts.join(' · ')} · hors ligne` };
+  return { cls: 'human', txt: parts.join(' · ') };
+}
+
+function salonHtml() {
+  if (!T || !T.meta) return '<div class="screen"><p class="center muted" style="margin-top:40%">Connexion à la table…</p></div>';
+  const seats = T.seatList;
+  const host = T.isHost;
+  const n = seats.length;
+  const hostSeat = T.seats[T.meta.host];
+  const lvl = LEVELS.find((l) => l.id === T.meta.level) || LEVELS[1];
+  return `
+  <div class="screen">
+    <div class="topbar">
+      <button class="btn sec ic" data-act="leaveAsk" aria-label="Quitter la table">${ICON.back}</button>
+      <h1>${host ? 'Ta table' : 'La table'}</h1>
+      ${host ? `<button class="btn sec ic" data-act="tableSettings" aria-label="Réglages de la partie">${ICON_SLIDERS}</button>` : ''}
+    </div>
+    <div class="codecard">
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px;min-width:0">
+        <span class="small muted" style="font-weight:700">Code de la table</span>
+        <span class="code">${T.code}</span>
+        <span class="small muted">Les autres tapent ce code ou scannent le QR.</span>
+      </div>
+      <button class="qr" data-act="share" aria-label="QR code de la table, toucher pour partager le lien">${qrSvg(T.joinUrl)}</button>
+    </div>
+    <div class="row between" style="align-items:baseline">
+      <h2 style="font-size:22px">La brigade du soir</h2>
+      <span style="font-weight:800;color:var(--menthe-light)">${n} / ${MAX_PLAYERS}</span>
+    </div>
+    <div class="seats">
+      ${seats.map((s) => {
+        const tag = seatTag(s);
+        const me = s.key === T.uid;
+        const can = me || (host && s.key !== T.uid);
+        return `<button class="seatcard ${me ? 'me' : ''}" ${can ? `data-act="seat" data-key="${esc(s.key)}"` : 'disabled'} aria-label="${esc(s.name)}${me ? ', toi : changer de cuisinier' : host ? ', options' : ''}">
+          ${av(s.cook, 52)}
+          <span class="who"><span class="nm">${esc(s.name)}${me ? ' (toi)' : ''}</span><span class="tg ${tag.cls}">${esc(tag.txt)}</span></span>
+        </button>`;
+      }).join('')}
+      ${host && n < MAX_PLAYERS ? `<button class="addai" data-act="addAI"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC23D" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Ajouter une IA</button>` : ''}
+    </div>
+    <div class="grow"></div>
+    <p class="center small muted">${SERVICES} services · ${T.meta.chrono !== false ? '20 s pour choisir' : 'sans chrono'} · IA niveau ${esc(lvl.name)} · rôles tirés au hasard</p>
+    ${host
+      ? `<button class="btn fl big" data-act="startOnline" ${T.canStart() ? '' : 'disabled'}>${n < 4 ? `Encore ${plural(4 - n, 'cuisinier')}` : 'Lancer le service'}</button>`
+      : `<div class="panel center" style="font-weight:800">${n < 4 ? `Il faut au moins 4 cuisiniers (${n} pour l'instant).<br>` : ''}En attente du lancement par ${esc(hostSeat ? hostSeat.name : "l'hôte")}…</div>`}
+    ${ui.lobbySheet ? lobbySheetHtml() : ''}
+  </div>`;
+}
+
+function lobbySheetHtml() {
+  const k = ui.lobbySheet;
+  if (k.kind === 'name') {
+    return `<div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="Ton prénom">
+      <h2>Comment tu t'appelles ?</h2><p class="muted small">C'est le nom que verront les autres cuisiniers.</p>
+      <div class="field"><label for="pname">Ton prénom</label><input id="pname" maxlength="14" value="${esc(settings.name === 'Toi' ? '' : settings.name)}" autocomplete="given-name" enterkeyhint="done"></div>
+      <div class="opts"><button class="btn sec" data-act="sheetClose">Annuler</button><button class="btn fl" data-act="nameOk">C'est parti</button></div>
+    </div></div>`;
+  }
+  if (k.kind === 'settings') {
+    return `<div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="Réglages de la partie">
+      <h2>Réglages de la partie</h2>
+      <div class="field"><span style="font-weight:700;font-size:16px">Niveau des IA</span>
+        <div class="seg">${LEVELS.map((l) => `<button data-act="tLevel" data-id="${l.id}" aria-pressed="${T.meta.level === l.id}">${l.name}</button>`).join('')}</div>
+      </div>
+      <button class="toggle" data-act="tChrono" aria-pressed="${T.meta.chrono !== false}"><span>Chrono<small>20 s pour choisir une cloche, 10 s pour ENCORE ou STOP</small></span><span class="sw"></span></button>
+      <button class="btn sec" data-act="sheetClose">Fermer</button>
+    </div></div>`;
+  }
+  if (k.kind === 'seat') {
+    const s = T.seats[k.key];
+    if (!s) return '';
+    if (k.key === T.uid) {
+      const taken = new Set(Object.entries(T.seats).filter(([key]) => key !== T.uid).map(([, x]) => x.cook));
+      return `<div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="Ton cuisinier">
+        <h2>Ton cuisinier</h2>
+        <div class="cookgrid">${COOKS.map((c) => `<button data-act="myCook" data-id="${c.id}" aria-pressed="${s.cook === c.id}" ${taken.has(c.id) ? 'disabled' : ''} aria-label="${esc(c.name)}${taken.has(c.id) ? ' (déjà pris)' : ''}">${av(c.id, 56)}<span>${esc(c.name.replace('Chef ', '').replace('Mamie ', ''))}</span></button>`).join('')}</div>
+        <div class="field"><label for="pname">Ton prénom</label><input id="pname" maxlength="14" value="${esc(s.name)}" autocomplete="given-name" enterkeyhint="done"></div>
+        <button class="btn fl" data-act="sheetClose">OK</button>
+      </div></div>`;
+    }
+    return `<div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="${esc(s.name)}">
+      <div class="row">${av(s.cook, 48)}<h2 style="flex:1">${esc(s.name)}</h2></div>
+      <p class="muted small">${s.ai ? 'Cuisinier de l\'ordinateur.' : 'Ce joueur pourra revenir avec le code.'}</p>
+      <div class="opts"><button class="btn sec" data-act="sheetClose">Garder</button><button class="btn fl" data-act="kick" data-key="${esc(k.key)}">Retirer</button></div>
+    </div></div>`;
+  }
+  if (k.kind === 'leave') {
+    const msg = T.isHost
+      ? (T.state === 'game' ? 'La partie s\'arrête et la table ferme pour tout le monde.' : 'La table ferme pour tout le monde.')
+      : (T.state === 'game' ? 'Un cuisinier de l\'ordinateur prendra ta place. Tu pourras revenir avec le code.' : 'Tu pourras revenir avec le code.');
+    return `<div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="Quitter la table">
+      <h2>${T.isHost ? 'Fermer la table ?' : 'Quitter la table ?'}</h2><p class="muted small">${msg}</p>
+      <div class="opts"><button class="btn sec" data-act="sheetClose">Rester</button><button class="btn fl" data-act="leaveYes">${T.isHost ? 'Fermer' : 'Quitter'}</button></div>
+    </div></div>`;
+  }
+  return '';
+}
+
+// QR code du lien de la table (bibliothèque chargée à la demande).
+let qrLib = null;
+const qrCache = {};
+function qrSvg(text) {
+  if (qrCache[text]) return qrCache[text];
+  if (!qrLib) {
+    import('./vendor/qrcode.js').then((m) => { qrLib = m.default; if (screen === 'salon') render(); }).catch(() => {});
+    return '';
+  }
+  const q = qrLib(0, 'M');
+  q.addData(text);
+  q.make();
+  const n = q.getModuleCount();
+  let d = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+  qrCache[text] = `<svg viewBox="-2 -2 ${n + 4} ${n + 4}" width="100%" height="100%" shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#F4F7FB"/><path d="${d}" fill="#1E2A44"/></svg>`;
+  return qrCache[text];
+}
+
 // ---------- Plateau ----------
 function seatOrder() { return Array.from({ length: G.n - 1 }, (_, k) => (ME + 1 + k) % G.n); }
 
@@ -244,7 +397,7 @@ function boardHtml() {
   const me = P(ME);
   const t = G.turn;
   const pend = pendingFor(G, ME);
-  const myTurn = !!pend && !ui.busy;
+  const myTurn = !!pend && !ui.busy && !ui.waiting;
   const canLift = myTurn && pend.kind === 'lift';
   const tasting = myTurn && pend.kind === 'taste';
   const dots = Array.from({ length: G.n }, (_, i) => `<span class="dot ${i < G.lifts ? 'on' : ''}"></span>`).join('');
@@ -254,9 +407,10 @@ function boardHtml() {
     <div class="hud">
       <button class="btn sec ic" data-act="quit" aria-label="Quitter la partie" style="width:36px;height:36px;min-height:36px;border-radius:12px">${ICON.close}</button>
       <span class="svc" style="font-size:19px">Service ${G.service}/${SERVICES}</span>
-      <div class="pill dots" role="img" aria-label="Minuteur du four : ${G.n - G.lifts} cloches avant la fin du service">${ICON.timer}${dots}</div>
+      <div class="pill dots ${G.n >= 6 ? 'many' : ''}" role="img" aria-label="Minuteur du four : ${G.n - G.lifts} cloches avant la fin du service">${ICON.timer}${dots}</div>
       <div class="pill" role="img" aria-label="${G.found} truffes trouvées sur ${G.totalTruffes}"><img src="${TRUFFE_IMG}" alt="" style="width:22px;height:22px;border-radius:6px;object-fit:cover"><span style="font-family:var(--title);font-size:18px">${G.found}/${G.totalTruffes}</span></div>
     </div>
+    ${netBanner()}
     ${bannerHtml(pend, holder)}
     <div class="table">
       ${seatOrder().map((id) => seatHtml(P(id), { canLift, tasting, holder })).join('')}
@@ -302,6 +456,7 @@ function seatHtml(p, { canLift, tasting, holder }) {
   const status = [];
   if (p.paused) status.push('<span class="chip warn">en pause</span>');
   if (p.plonge) status.push('<span class="chip warn">à la plonge</span>');
+  if (G.away && G.away[p.id]) status.push('<span class="chip">IA à sa place</span>');
   const plateVal = plateScore(p.plate);
   const bubble = ui.bubbles[p.id] ? `<div class="bubble">${esc(ui.bubbles[p.id])}</div>` : '';
   const cloches = p.hand.map((h) => {
@@ -360,6 +515,7 @@ function sheetHtml() {
 }
 
 function quitHtml() {
+  if (online()) return lobbySheetHtml();
   return `<div class="sheet-wrap"><div class="sheet" role="dialog" aria-label="Quitter la partie">
     <h2>Quitter la partie ?</h2><p class="muted small">La partie en cours sera perdue.</p>
     <div class="opts"><button class="btn sec" data-act="quitNo">Rester</button><button class="btn fl" data-act="quitYes">Quitter</button></div>
@@ -389,7 +545,9 @@ function serviceEndHtml() {
     </section>
     <p class="center muted">Service ${G.service + 1} : ${plural(handSize(G.service + 1), 'cloche')} chacun. Les cloches restantes sont remélangées.</p>
     <div class="grow"></div>
-    <button class="btn fl big" data-act="next">Service suivant</button>
+    ${online() && !T.isHost
+      ? `<button class="btn fl big" disabled>En attente de ${esc(hostName())}…</button>`
+      : '<button class="btn fl big" data-act="next">Service suivant</button>'}
   </div>`;
 }
 
@@ -423,9 +581,13 @@ function overHtml() {
     <p class="center muted small">Score = points des assiettes − 10 par plat renvoyé.</p>
     <div class="grow"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <button class="btn sec" data-act="home">Accueil</button>
-      <button class="btn fl" data-act="start">Rejouer</button>
+      ${online()
+        ? (T.isHost
+          ? '<button class="btn sec" data-act="leaveAsk">Fermer</button><button class="btn fl" data-act="again">Rejouer</button>'
+          : `<button class="btn sec" data-act="leaveAsk">Quitter</button><button class="btn fl" disabled style="font-size:16px">${esc(hostName())} relance…</button>`)
+        : '<button class="btn sec" data-act="home">Accueil</button><button class="btn fl" data-act="start">Rejouer</button>'}
     </div>
+    ${online() && ui.lobbySheet ? lobbySheetHtml() : ''}
   </div>`;
 }
 
@@ -467,10 +629,11 @@ function enterPeek() {
 function enterAnnounce() {
   clearInterval(ui.peekTimer);
   const me = P(ME);
-  const t = me.hand.filter((h) => h.card.kind === 'truffe').length;
-  ui.ann = { t, s: me.hand.some((h) => h.card.kind === 'souffle') };
+  const t = me.dealt.filter((c) => c.kind === 'truffe').length;
+  ui.ann = { t, s: me.dealt.some((c) => c.kind === 'souffle') };
   screen = 'announce';
   render();
+  if (online()) { startPhaseChrono(); return; }
   // Les IA annoncent l'une après l'autre.
   const ais = brains.filter(Boolean).sort(() => Math.random() - 0.5);
   ais.forEach((b, i) => {
@@ -493,6 +656,7 @@ function afterAnnounce() {
 
 function doApply(action) {
   if (!action) return false;
+  if (online()) return send(action);
   const r = apply(G, action);
   if (!r.ok) { console.warn('Action refusée', action, r.error); return false; }
   for (const b of brains) {
@@ -518,16 +682,22 @@ async function pump() {
       const holder = G.turn.holder;
       if (holder === ME) {
         const pend = pendingFor(G, ME);
-        if (ui.autoStop && pend.kind === 'choose') { ui.autoStop = false; doApply({ type: 'choose', player: ME, choice: 'stop' }); continue; }
+        if (!online() && ui.autoStop && pend.kind === 'choose') { ui.autoStop = false; doApply({ type: 'choose', player: ME, choice: 'stop' }); continue; }
         ui.autoStop = false;
         ui.sheet = pend.kind === 'target';
         screen = 'board';
         startChrono(pend.kind);
         render();
+        if (online() && G.events.some((e) => e.seq > lastSeq)) continue;
         return;
       }
       ui.sheet = null;
       render();
+      if (online()) {
+        // Entre amis : l'hôte fait jouer les autres ; on attend sa prochaine vue.
+        if (G.events.some((e) => e.seq > lastSeq)) continue;
+        return;
+      }
       const pend = pendingFor(G, holder);
       await sleep(pend.kind === 'lift' ? 900 + Math.random() * 700 : 650 + Math.random() * 500);
       if (!G) return;
@@ -542,9 +712,10 @@ async function pump() {
 }
 
 async function humanAct(action) {
-  if (ui.busy) return;
+  if (ui.busy || ui.waiting) return;
   stopChrono();
   ui.sheet = null;
+  if (online()) { send(action); render(); return; }
   if (!doApply(action)) { render(); return; }
   pump();
 }
@@ -723,6 +894,15 @@ async function animate(ev) {
 let chronoTimer = null;
 function startChrono(kind) {
   stopChrono();
+  if (online()) {
+    // Entre amis, c'est l'hôte qui tient le chrono.
+    const d = G.deadline;
+    if (!d || !d.pids.includes(ME)) return;
+    ui.deadline = d.at;
+    ui.deadlineKind = d.kind;
+    chronoTimer = setInterval(tickChrono, 250);
+    return;
+  }
   if (!settings.chrono) return;
   ui.deadline = Date.now() + (kind === 'choose' ? 10 : 20) * 1000;
   ui.deadlineKind = kind;
@@ -732,7 +912,15 @@ function stopChrono() { clearInterval(chronoTimer); chronoTimer = null; ui.deadl
 function tickChrono() {
   const el = document.getElementById('chrono');
   if (!ui.deadline) { if (el) el.textContent = ''; return; }
-  const left = Math.ceil((ui.deadline - Date.now()) / 1000);
+  const left = Math.ceil((ui.deadline - (online() ? serverNow() : Date.now())) / 1000);
+  if (online()) {
+    if (el) {
+      const what = { ready: 'pour regarder', announce: 'pour annoncer' }[ui.deadlineKind] || 'pour choisir';
+      el.textContent = left > 0 ? `${left} s ${what}` : 'Temps écoulé !';
+      el.classList.toggle('urgent', left <= 5);
+    }
+    return;
+  }
   if (left <= 0) {
     stopChrono();
     const a = timeoutAction(G, ME);
@@ -752,7 +940,7 @@ function tickChrono() {
 // ---------- Interactions ----------
 const ACTIONS = {
   go: (d) => { play('tap'); screen = d.to; render(); },
-  home: () => { G = null; stopChrono(); screen = 'home'; render(); },
+  home: () => { if (T) leaveTable(); G = null; stopChrono(); screen = 'home'; render(); },
   cook: (d) => { settings.cook = d.id; saveSettings(); play('tap'); render(); },
   opp: (d) => { settings.opponents = Math.max(3, Math.min(7, settings.opponents + Number(d.d))); saveSettings(); play('tap'); render(); },
   level: (d) => { settings.level = d.id; saveSettings(); play('tap'); render(); },
@@ -760,6 +948,7 @@ const ACTIONS = {
   start: () => { play('tap'); startGame(); },
   ready: () => {
     play('tap');
+    if (online()) { clearInterval(ui.peekTimer); ui.peekLeft = 0; send({ type: 'ready' }); render(); return; }
     doApply({ type: 'ready', player: ME });
     if (G.phase === 'announce') enterAnnounce();
   },
@@ -768,6 +957,7 @@ const ACTIONS = {
   announce: () => {
     play('tap');
     doApply({ type: 'announce', player: ME, truffes: ui.ann.t, souffle: ui.ann.s });
+    if (online()) { render(); return; }
     afterAnnounce();
   },
   lift: (d) => humanAct({ type: 'lift', player: ME, owner: Number(d.owner), cardId: d.card }),
@@ -777,15 +967,297 @@ const ACTIONS = {
   target: (d) => { play('tap'); humanAct({ type: 'target', player: ME, target: Number(d.id) }); },
   next: () => {
     play('tap');
+    if (online()) { send({ type: 'nextService' }); return; }
     doApply({ type: 'nextService' });
     lastSeq = G.seq;
     ui.lastOwner = null;
     enterPeek();
   },
-  quit: () => { ui.confirmQuit = true; render(); },
+  quit: () => { if (online()) ui.lobbySheet = { kind: 'leave' }; ui.confirmQuit = true; render(); },
   quitNo: () => { ui.confirmQuit = false; render(); },
   quitYes: () => { ui.confirmQuit = false; ACTIONS.home(); },
+
+  // Entre amis
+  create: () => { play('tap'); withName(createTable); },
+  join: () => {
+    play('tap');
+    const code = (document.getElementById('tcode')?.value || ui.code || '').toUpperCase().trim();
+    ui.code = code;
+    if (!CODE_RE.test(code)) { ui.netError = 'Le code de la table fait 4 lettres.'; render(); return; }
+    withName(() => joinTable(code));
+  },
+  scan: () => { play('tap'); openScanner(); },
+  share: () => shareLink(),
+  nameOk: () => {
+    const v = (document.getElementById('pname')?.value || '').trim().slice(0, 14);
+    if (!v) { document.getElementById('pname')?.focus(); return; }
+    settings.name = v; saveSettings();
+    const then = ui.lobbySheet?.then;
+    ui.lobbySheet = null;
+    render();
+    if (then) then();
+  },
+  sheetClose: () => { ui.lobbySheet = null; ui.confirmQuit = false; render(); },
+  seat: (d) => { play('tap'); ui.lobbySheet = { kind: 'seat', key: d.key }; render(); },
+  myCook: (d) => { play('tap'); settings.cook = d.id; saveSettings(); T?.setProfile({ cook: d.id }); },
+  kick: (d) => { play('tap'); ui.lobbySheet = null; T?.removeSeat(d.key); render(); },
+  addAI: () => { play('tap'); T?.addAI(); },
+  tableSettings: () => { play('tap'); ui.lobbySheet = { kind: 'settings' }; render(); },
+  tLevel: (d) => { play('tap'); T?.setSettings({ level: d.id }); },
+  tChrono: () => { play('tap'); T?.setSettings({ chrono: T.meta.chrono === false }); },
+  startOnline: () => { play('tap'); unlock(); T?.start(); },
+  leaveAsk: () => { play('tap'); ui.lobbySheet = { kind: 'leave' }; render(); },
+  leaveYes: () => { play('tap'); leaveTable(); G = null; stopChrono(); screen = 'jouer'; render(); },
+  again: () => { play('tap'); T?.backToLobby(); },
 };
+
+// ---------- Entre amis : déroulement ----------
+const TABLE_KEY = 'gs-table';
+const remember = (code) => { try { if (code) localStorage.setItem(TABLE_KEY, code); else localStorage.removeItem(TABLE_KEY); } catch { /* rien */ } };
+
+function hostName() { return T?.seats?.[T.meta?.host]?.name || "l'hôte"; }
+
+function waitingNames(kind) {
+  if (!G) return '';
+  const who = G.players.filter((p) => p.id !== ME && (kind === 'ready' ? !p.ready : !p.announce)).map((p) => p.name);
+  return who.length ? `On attend : ${esc(who.join(', '))}` : '';
+}
+
+function netBanner() {
+  if (!online() || T.isHost || T.hostOnline) return '';
+  return `<div class="netwarn" role="status">Connexion avec ${esc(hostName())} perdue… La partie reprend dès son retour.</div>`;
+}
+
+function send(action) {
+  if (!T) return false;
+  ui.waiting = true;
+  const r = T.act(action);
+  if (r && r.ok === false) { ui.waiting = false; console.warn('Action refusée', action, r.error); return false; }
+  return true;
+}
+
+/** Demande le prénom avant de rejoindre ou créer une table (« Toi » ne parle à personne). */
+function withName(fn) {
+  const n = (settings.name || '').trim();
+  if (!n || n.toLowerCase() === 'toi') { ui.lobbySheet = { kind: 'name', then: fn }; render(); setTimeout(() => document.getElementById('pname')?.focus(), 50); return; }
+  fn();
+}
+
+async function createTable() {
+  ui.net = 'busy'; ui.netError = null; render();
+  try {
+    const t = await OnlineTable.create({ name: settings.name, cook: settings.cook }, { level: settings.level, chrono: settings.chrono }, onTable);
+    enterTable(t);
+  } catch (e) {
+    ui.netError = netMessage(e);
+  }
+  ui.net = null;
+  render();
+}
+
+async function joinTable(code) {
+  ui.net = 'busy'; ui.netError = null; render();
+  try {
+    const t = await OnlineTable.join(code, { name: settings.name, cook: settings.cook }, onTable);
+    enterTable(t);
+  } catch (e) {
+    ui.netError = netMessage(e);
+  }
+  ui.net = null;
+  render();
+}
+
+function netMessage(e) {
+  const m = String(e?.message || e);
+  if (m === 'config') return 'Le jeu entre amis n\'est pas encore branché.';
+  if (/permission|PERMISSION/.test(m)) return 'La cuisine en ligne a refusé l\'accès. Réessaie dans un instant.';
+  if (/network|offline|Failed to fetch|timeout/i.test(m)) return 'Pas de connexion internet ?';
+  return m;
+}
+
+function enterTable(t) {
+  if (T && T !== t) T.leave();
+  T = t;
+  ME = 0;
+  G = null;
+  brains = [];
+  ui = freshUi();
+  remember(t.code);
+  screen = 'salon';
+  render();
+  onTable(t);
+}
+
+function leaveTable(msg) {
+  const t = T;
+  T = null;
+  remember(null);
+  ME = 0;
+  G = null;
+  ui = freshUi();
+  stopChrono();
+  if (t) t.leave();
+  if (msg) setTimeout(() => toast(msg, 2600, 'red'), 50);
+}
+
+const GAME_SCREENS = ['role', 'announce', 'board', 'serviceEnd', 'over'];
+
+/** Tout changement de la table (salon, présence, vue de la partie). */
+function onTable(t) {
+  if (t !== T) return;
+  if (!t.loaded) { render(); return; }
+  if (!t.meta || t.meta.state === 'closed') {
+    leaveTable(t.isHost ? null : 'La table a été fermée.');
+    screen = 'jouer'; render();
+    return;
+  }
+  if (!t.seats[t.uid]) {
+    leaveTable('Tu as été retiré de la table.');
+    screen = 'jouer'; render();
+    return;
+  }
+  if (t.state === 'lobby' || !t.view) {
+    if (GAME_SCREENS.includes(screen)) {
+      G = null; ME = 0; stopChrono(); clearInterval(ui.peekTimer);
+      const sheet = ui.lobbySheet;
+      ui = freshUi();
+      ui.lobbySheet = sheet?.kind === 'leave' ? null : sheet;
+      screen = 'salon';
+    }
+    if (screen === 'salon') softRender();
+    return;
+  }
+  onView(t.view);
+}
+
+/** Évite de redessiner pendant qu'on tape son prénom. */
+function softRender() {
+  const a = document.activeElement;
+  if (a && a.tagName === 'INPUT' && $app.contains(a)) { ui.dirty = true; return; }
+  render();
+}
+
+function onView(v) {
+  const first = !G || G.me !== v.me || (ui.game !== T.meta.game);
+  if (first) {
+    clearInterval(ui.peekTimer);
+    ui = { ...freshUi(), lobbySheet: null };
+    ui.game = T.meta.game;
+    lastSeq = v.seq; // on ne rejoue pas ce qui s'est passé avant notre arrivée
+  }
+  G = v;
+  ME = v.me;
+  ui.waiting = false;
+  // Répliques des cuisiniers de l'ordinateur.
+  for (const sy of v.says || []) {
+    if (sy.seq <= ui.saySeq) continue;
+    ui.saySeq = sy.seq;
+    if (!first) say(sy.pid, sy.text);
+  }
+  if (v.phase === 'peek') {
+    if (screen !== 'role' || ui.svc !== v.service) {
+      ui.svc = v.service;
+      ui.lastOwner = null;
+      lastSeq = v.seq;
+      enterPeek();
+      if (P(ME).ready) { clearInterval(ui.peekTimer); ui.peekLeft = 0; render(); }
+    } else render();
+    startPhaseChrono();
+    return;
+  }
+  if (v.phase === 'announce') {
+    if (screen !== 'announce') { ui.svc = v.service; enterAnnounce(); } else render();
+    startPhaseChrono();
+    return;
+  }
+  if (!['board', 'serviceEnd', 'over'].includes(screen) || (screen !== 'board' && v.phase === 'play')) screen = 'board';
+  if (screen === 'board' && !pumping) render();
+  pump();
+}
+
+/** Chrono des phases de dressage et d'annonce (tenu par l'hôte). */
+function startPhaseChrono() {
+  const d = G?.deadline;
+  if (d && d.pids.includes(ME) && (d.kind === 'ready' || d.kind === 'announce')) {
+    if (ui.deadline !== d.at) { stopChrono(); ui.deadline = d.at; ui.deadlineKind = d.kind; chronoTimer = setInterval(tickChrono, 250); }
+    tickChrono();
+  } else if (ui.deadlineKind === 'ready' || ui.deadlineKind === 'announce') {
+    stopChrono();
+    tickChrono();
+  }
+}
+
+async function shareLink() {
+  if (!T) return;
+  const url = T.joinUrl;
+  try {
+    if (navigator.share) { await navigator.share({ title: 'Gâte-Sauce', text: `Viens jouer à Gâte-Sauce ! Table ${T.code}`, url }); return; }
+    await navigator.clipboard.writeText(url);
+    toast('Lien de la table copié.', 1400, 'mint');
+  } catch { /* partage annulé */ }
+}
+
+// Scanner de QR code intégré quand le téléphone le permet ; sinon, l'appareil photo fait l'affaire.
+async function openScanner() {
+  const supported = 'BarcodeDetector' in window && navigator.mediaDevices?.getUserMedia;
+  const el = document.createElement('div');
+  el.className = 'scanner';
+  el.innerHTML = `<div class="sheet" role="dialog" aria-label="Scanner le QR code">
+    <h2>Scanner le QR code</h2>
+    ${supported ? '<video playsinline muted></video><p class="muted small">Vise le QR code affiché sur le téléphone de l\'hôte.</p>' : '<p class="muted">Ouvre l\'appareil photo de ton téléphone et vise le QR code affiché sur le téléphone de l\'hôte : la table s\'ouvre toute seule. Tu peux aussi taper les 4 lettres du code.</p>'}
+    <button class="btn sec" data-close>Fermer</button></div>`;
+  $layer.appendChild(el);
+  let stream = null;
+  let alive = true;
+  const close = () => { alive = false; stream?.getTracks().forEach((tr) => tr.stop()); el.remove(); };
+  el.querySelector('[data-close]').addEventListener('click', close);
+  if (!supported) return;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    const video = el.querySelector('video');
+    video.srcObject = stream;
+    await video.play();
+    const det = new window.BarcodeDetector({ formats: ['qr_code'] });
+    while (alive) {
+      const codes = await det.detect(video).catch(() => []);
+      const code = codes.map((c) => codeFromText(c.rawValue)).find(Boolean);
+      if (code) { close(); ui.code = code; screen = 'jouer'; render(); withName(() => joinTable(code)); return; }
+      await sleep(250);
+    }
+  } catch {
+    if (alive) el.querySelector('video')?.replaceWith(Object.assign(document.createElement('p'), { className: 'muted', textContent: 'Caméra indisponible. Utilise l\'appareil photo du téléphone ou tape le code.' }));
+  }
+}
+
+function codeFromText(txt) {
+  try {
+    const c = new URL(txt).searchParams.get('table');
+    if (c && CODE_RE.test(c.toUpperCase())) return c.toUpperCase();
+  } catch { /* pas une adresse */ }
+  const t = String(txt || '').trim().toUpperCase();
+  return CODE_RE.test(t) ? t : null;
+}
+
+/** Au lancement : lien d'invitation (?table=CODE) ou retour à la table en cours. */
+async function boot() {
+  let code = null;
+  try { code = new URLSearchParams(location.search).get('table'); } catch { /* rien */ }
+  if (code) {
+    history.replaceState(null, '', location.pathname + location.search.replace(/[?&]table=[^&]*/, '').replace(/^&/, '?'));
+    code = codeFromText(code);
+  }
+  if (!isConfigured()) { if (code) { screen = 'jouer'; render(); } return; }
+  let saved = null;
+  try { saved = localStorage.getItem(TABLE_KEY); } catch { /* rien */ }
+  if (code && code !== saved) { ui.code = code; screen = 'jouer'; render(); withName(() => joinTable(code)); return; }
+  if (saved) {
+    try {
+      const t = await OnlineTable.resume(saved, onTable);
+      if (t) { enterTable(t); return; }
+    } catch { /* table disparue */ }
+    remember(null);
+  }
+}
 
 $app.addEventListener('click', (e) => {
   const el = e.target.closest('[data-act]');
@@ -795,8 +1267,28 @@ $app.addEventListener('click', (e) => {
 });
 
 $app.addEventListener('input', (e) => {
-  if (e.target.id === 'pname') { settings.name = e.target.value.slice(0, 14); saveSettings(); }
+  if (e.target.id === 'tcode') {
+    const v = e.target.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+    if (v !== e.target.value) e.target.value = v;
+    ui.code = v;
+    return;
+  }
+  if (e.target.id === 'pname' && !ui.lobbySheet) { settings.name = e.target.value.slice(0, 14); saveSettings(); }
 });
+$app.addEventListener('change', (e) => {
+  // Prénom modifié depuis le salon.
+  if (e.target.id === 'pname' && T && ui.lobbySheet?.kind === 'seat') {
+    const v = e.target.value.trim().slice(0, 14);
+    if (v) { settings.name = v; saveSettings(); T.setProfile({ name: v }); }
+  }
+});
+$app.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return;
+  if (e.target.id === 'tcode') ACTIONS.join();
+  else if (e.target.id === 'pname' && ui.lobbySheet?.kind === 'name') ACTIONS.nameOk();
+  else if (e.target.id === 'pname') e.target.blur();
+});
+$app.addEventListener('focusout', () => { if (ui.dirty) { ui.dirty = false; setTimeout(() => { if (!(document.activeElement?.tagName === 'INPUT')) render(); }, 0); } });
 
 // Rôle secret : visible seulement tant que le doigt reste appuyé.
 const holdOn = (e) => { const el = e.target.closest('[data-hold]'); if (el) { el.classList.add('shown'); e.preventDefault(); } };
@@ -808,6 +1300,7 @@ $app.addEventListener('pointerleave', holdOff);
 $app.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-hold]')) e.preventDefault(); });
 
 render();
+boot();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:' && !location.hostname.endsWith('claude.ai') && !location.hostname.endsWith('claudeusercontent.com')) {
   navigator.serviceWorker.register('sw.js').catch(() => {});

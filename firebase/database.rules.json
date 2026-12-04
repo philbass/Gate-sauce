@@ -1,0 +1,50 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "tables": {
+      "$code": {
+        ".write": "auth != null && ((!data.exists() || data.child('meta/created').val() < now - 43200000) && newData.child('meta/host').val() === auth.uid || data.child('meta/host').val() === auth.uid)",
+        ".validate": "$code.matches(/^[A-HJ-NP-Z]{4}$/)",
+        "meta": {
+          ".read": "auth != null",
+          ".validate": "newData.hasChildren(['host', 'state', 'created']) && newData.child('created').isNumber() && newData.child('created').val() <= now"
+        },
+        "seats": {
+          ".read": "auth != null",
+          "$key": {
+            ".write": "auth != null && auth.uid === $key && (root.child('tables/' + $code + '/meta/state').val() === 'lobby' || !newData.exists())",
+            ".validate": "newData.hasChildren(['name', 'cook']) && newData.child('name').isString() && newData.child('name').val().length <= 20 && newData.child('cook').isString() && newData.child('cook').val().length <= 20"
+          }
+        },
+        "online": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isBoolean()"
+          }
+        },
+        "views": {
+          "$uid": {
+            ".read": "auth != null && auth.uid === $uid",
+            ".validate": "newData.isString()"
+          }
+        },
+        "inbox": {
+          ".read": "auth != null && root.child('tables/' + $code + '/meta/host').val() === auth.uid",
+          "$uid": {
+            "$id": {
+              ".write": "auth != null && auth.uid === $uid && !data.exists() && root.child('tables/' + $code + '/meta/state').val() === 'game'",
+              ".validate": "newData.isString() && newData.val().length <= 300"
+            }
+          }
+        },
+        "snap": {
+          ".read": "auth != null && root.child('tables/' + $code + '/meta/host').val() === auth.uid",
+          ".validate": "newData.isString()"
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

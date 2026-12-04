@@ -155,8 +155,10 @@ p { margin: 0; }
 .board { gap: 10px; padding-bottom: 0; }
 .hud { display: flex; align-items: center; gap: 8px; }
 .pill { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 18px; background: var(--panel-dark); }
-.dots { flex: 1; flex-wrap: wrap; overflow: hidden; }
-.dot { width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px #5A6E98; flex: 0 0 auto; }
+.dots { flex: 1; min-width: 0; overflow: hidden; gap: 4px; }
+.dots.many { gap: 3px; padding: 0 8px; }
+.dots svg { flex: 0 0 auto; }
+.dot { width: 12px; height: auto; aspect-ratio: 1; min-width: 6px; border-radius: 50%; box-shadow: inset 0 0 0 2px #5A6E98; flex: 0 1 12px; }
 .dot.on { background: var(--flamme); box-shadow: none; }
 .banner { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 18px; background: rgba(255,107,26,.16); box-shadow: inset 0 0 0 2px rgba(255,107,26,.6); min-height: 58px; }
 .banner.idle { background: var(--panel-dark); box-shadow: none; }
@@ -301,3 +303,34 @@ p { margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Entre amis */
+.joinrow { display: flex; gap: 10px; align-items: flex-end; }
+.joinrow .btn { min-height: 52px; border-radius: 16px; padding: 0 18px; }
+.code-in { text-align: center; font-family: var(--title) !important; font-size: 24px !important; letter-spacing: 6px; text-transform: uppercase; color: #fff; }
+.code-in::placeholder { letter-spacing: 2px; color: var(--muted-2); font-size: 18px; }
+.err { font-size: 14px; font-weight: 800; color: #FF8A96; background: rgba(224,40,60,.12); padding: 8px 12px; border-radius: 14px; }
+.codecard { display: flex; gap: 16px; align-items: center; padding: 16px; border-radius: 24px; background: var(--panel); }
+.codecard .code { font-family: var(--title); font-size: 48px; line-height: 1; letter-spacing: 6px; color: var(--beurre); }
+.codecard .qr { width: 108px; height: 108px; flex: 0 0 108px; padding: 4px; border-radius: 14px; border: none; background: var(--faience); }
+.seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.seatcard { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 18px; background: var(--panel); min-width: 0; border: none; text-align: left; }
+.seatcard:disabled { cursor: default; }
+.seatcard.me { box-shadow: inset 0 0 0 2px rgba(255,194,61,.55); }
+.seatcard img { width: 52px; height: 52px; flex: 0 0 52px; }
+.seatcard .who { min-width: 0; display: flex; flex-direction: column; }
+.seatcard .nm { font-weight: 800; font-size: 16px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seatcard .tg { font-size: 13px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seatcard .tg.human { color: var(--menthe-light); }
+.seatcard .tg.ai { color: var(--beurre); font-weight: 800; }
+.seatcard .tg.wait { color: var(--muted-2); }
+.addai { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 68px; border-radius: 18px; border: 2px dashed var(--beurre); background: transparent; color: var(--beurre); font-weight: 800; font-size: 16px; }
+.cookgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cookgrid button { border: none; background: none; padding: 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cookgrid button img { border: 3px solid transparent; }
+.cookgrid button[aria-pressed="true"] img { border-color: var(--beurre); }
+.cookgrid button:disabled { opacity: .35; cursor: default; }
+.cookgrid span { font-size: 12px; font-weight: 700; color: var(--muted); }
+.netwarn { padding: 8px 12px; border-radius: 14px; background: rgba(224,40,60,.18); color: #FFD0D5; font-weight: 800; font-size: 14px; text-align: center; }
+.scanner { position: absolute; inset: 0; background: rgba(10,14,26,.7); display: flex; align-items: flex-end; justify-content: center; }
+.scanner video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 20px; background: #000; }
