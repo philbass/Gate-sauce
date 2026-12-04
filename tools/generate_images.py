@@ -72,7 +72,7 @@ def main():
         OUT.mkdir(parents=True, exist_ok=True)
         LOG.write_text("\n".join(log) + "\n", encoding="utf-8")
         print(log[-1])
-        return 1
+        return 0
     log.append(f"Clé lue dans `{name}`.")
     log.append("Modèles image disponibles : " + ", ".join(image_models(key)))
     log.append("")
