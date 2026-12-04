@@ -1,0 +1,16 @@
+{
+  "name": "Gâte-Sauce",
+  "short_name": "Gâte-Sauce",
+  "description": "Jeu d'ambiance en cuisine : bluff, truffes et soufflé qui explose.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#151E33",
+  "theme_color": "#1E2A44",
+  "icons": [
+    { "src": "img/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "gate-sauce",
+  "private": true,
+  "type": "module",
+  "description": "Gâte-Sauce, jeu d'ambiance mobile (PWA)",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "sim": "node tests/simulate.mjs",
+    "serve": "python3 -m http.server 8080 --directory app"
+  }
+}
