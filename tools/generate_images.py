@@ -91,7 +91,7 @@ def main():
             target = OUT / job["folder"] / f"{job['id']}--{model}.png"
             if any(target.with_suffix(ext).exists() for ext in (".png", ".jpg", ".jpeg", ".webp")):
                 continue
-            prompt = job["prompt"] if job.get("no_style") else style + "\n" + job["prompt"]
+            prompt = job["prompt"] if job.get("no_style") else cfg[job.get("style_key", "style")] + "\n" + job["prompt"]
             try:
                 img, mime = generate(key, model, prompt, job.get("aspect", "1:1"), job.get("refs", []))
                 if "png" not in mime:

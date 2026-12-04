@@ -189,6 +189,237 @@
         "assets/images/avatars/avatar-03-kenji--gemini-3-pro-image-preview.jpg"
       ],
       "prompt": "The reference images show the approved look of this game's character avatars. Create a NEW character in exactly the same style: same chibi proportions with a big round head large relative to the body, same big shiny eyes with bright highlights and the same eye size, same rosy cheeks and skin shading, same glossy 3D animated-movie render, same plain dark navy gradient background, same bust framing from the chest up, centered, facing slightly to the side, same face size in the square frame. Hands are bare with natural skin.\nCharacter: A proud head chef, plump cheerful man in his fifties with a round face, big curly grey handlebar moustache with tips curled up, thick grey eyebrows, short grey hair on the sides, huge puffy white chef's toque, white double-breasted chef jacket with detailed metal buttons, red neckerchief tied in a neat knot with two pointed ends, holding a steel ladle up high in one hand, confident theatrical smile showing a few teeth."
+    },
+    {
+      "id": "objet-cloche",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A shiny silver restaurant serving cloche (dome cover) resting on a round porcelain plate, strong reflections of orange kitchen lights, small round handle on top, a tiny wisp of steam escaping at the bottom edge."
+    },
+    {
+      "id": "objet-souffle",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A golden cheese souffle rising very high out of a white fluted porcelain ramekin, cracked shiny puffy top, small trembling steam puffs, slightly wobbling as if about to burst, comic tension."
+    },
+    {
+      "id": "objet-souffle-explose",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A cheese souffle in a white fluted porcelain ramekin exploding upward into a big fluffy cloud of golden cream and crumbs, comic cartoon splash with soft round blobs flying out, no fire, no smoke, joyful chaos."
+    },
+    {
+      "id": "objet-louche",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A copper kitchen ladle with a warm glossy shine and a long handle, slight diagonal tilt."
+    },
+    {
+      "id": "objet-truffe",
+      "folder": "objets",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A precious black truffle, round and knobbly with fine bumpy texture, resting on a small white porcelain dish, a few golden sparkles around it to show it is the treasure ingredient."
+    },
+    {
+      "id": "plat-00-verre-d-eau",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A simple glass of clear water with a slice of lemon floating, tiny bubbles."
+    },
+    {
+      "id": "plat-01-tranche-de-pain",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A single slice of rustic country bread on a small wooden board."
+    },
+    {
+      "id": "plat-02-radis",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "Three pink radishes with green leaves and a pat of butter on a small porcelain plate."
+    },
+    {
+      "id": "plat-03-soupe",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A steaming bowl of creamy orange pumpkin soup with a swirl of cream."
+    },
+    {
+      "id": "plat-04-oeuf-cocotte",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A soft-boiled egg in a white egg cup with toast soldiers next to it."
+    },
+    {
+      "id": "plat-05-croque-monsieur",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A golden croque-monsieur sandwich with melted bubbling cheese on a porcelain plate."
+    },
+    {
+      "id": "plat-06-quiche",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A slice of golden quiche lorraine with bacon bits on a porcelain plate."
+    },
+    {
+      "id": "plat-07-ratatouille",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A small copper pan of colorful ratatouille with zucchini, eggplant, tomato and pepper slices arranged in a spiral."
+    },
+    {
+      "id": "plat-08-boeuf-bourguignon",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A cast iron cocotte of rich beef bourguignon stew with carrots, mushrooms and pearl onions, glossy dark sauce."
+    },
+    {
+      "id": "plat-09-poulet-roti",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A whole golden roast chicken on a porcelain platter with roasted potatoes and herbs."
+    },
+    {
+      "id": "plat-10-homard",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A magnificent bright red cooked lobster on a silver platter with lemon wedges and fresh herbs, the luxury dish."
+    },
+    {
+      "id": "condiment-fleur-de-sel",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A small rustic ceramic pot overflowing with sparkling white flaky sea salt crystals, a tiny wooden spoon."
+    },
+    {
+      "id": "condiment-beurre",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A glossy golden block of butter on a small porcelain butter dish, one curl of butter on top."
+    },
+    {
+      "id": "condiment-caviar",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A small open tin of shiny black caviar pearls on crushed ice with a mother-of-pearl spoon, luxurious sparkle."
+    },
+    {
+      "id": "sauce-du-chef",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A copper saucepan full of rich glossy brown chef's sauce with a little steam, a drip running down the side, a magical golden glow around it."
+    },
+    {
+      "id": "coup-de-main-pause",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A shiny chrome kitchen timer with a mint green dial, frozen with a few small ice crystals and a soft cold blue glow, time stopped."
+    },
+    {
+      "id": "coup-de-main-coup-de-feu",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A black frying pan with big lively orange flames flaring up from the stove in a dramatic flambé burst, energetic."
+    },
+    {
+      "id": "coup-de-main-manique",
+      "folder": "cartes",
+      "aspect": "1:1",
+      "models": [
+        "gemini-3-pro-image-preview"
+      ],
+      "style_key": "object_style",
+      "prompt": "A thick quilted oven mitt in mint green with a chili red trim, puffy and protective, with a soft protective glow."
     }
-  ]
+  ],
+  "object_style": "Style: glossy 3D animated-movie prop render, a single chunky stylized object with soft rounded cartoon shapes and slightly exaggerated proportions, smooth glossy materials with strong specular reflections, warm orange key light from kitchen fires and cool blue rim light from steel, soft contact shadow, clean and colorful, high detail. Centered, isolated on a plain dark navy gradient background (#1E2A44), the object fills about 70% of the square frame. No people, no animals, no hands, no text, no letters, no numbers, no logo, no watermark.\nPalette accents: flame orange #FF6B1A, butter yellow #FFC23D, mint #2EC4B6, chili red #E0283C, porcelain white #F4F7FB."
 }
