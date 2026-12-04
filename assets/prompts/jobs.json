@@ -452,34 +452,6 @@
       ],
       "style_key": "object_style",
       "prompt": "A classic kitchen oven mitt seen flat from the front: thumb on one side, rounded mitten shape, thick quilted mint green fabric with a chili red trim at the cuff and a small hanging loop, puffy and protective, surrounded by a soft protective glow."
-    },
-    {
-      "id": "logo-v2-hd",
-      "folder": "final-hd",
-      "aspect": "16:9",
-      "size": "4K",
-      "no_style": true,
-      "models": [
-        "gemini-3-pro-image-preview"
-      ],
-      "refs": [
-        "assets/sources/logo-v2-basse-def.jpg"
-      ],
-      "prompt": "Upscale task. Reproduce the attached reference image exactly, at much higher resolution and sharpness: same composition, same framing, same objects in the same positions, same colors, same lighting, same glossy 3D cartoon style. Do not add, remove, move or restyle anything. Only remove blur and JPEG compression artifacts and add fine crisp detail. Keep the lettering exactly as in the reference: the French word GÂTE-SAUCE on two lines (GÂTE- above, SAUCE below), with the circumflex accent on the A, golden-orange glossy bubbly letters, red chef's toque tilted on the G, fluted white ramekin soufflé on the right, plain dark navy background."
-    },
-    {
-      "id": "decor-accueil-v3-hd",
-      "folder": "final-hd",
-      "aspect": "9:16",
-      "size": "4K",
-      "no_style": true,
-      "models": [
-        "gemini-3-pro-image-preview"
-      ],
-      "refs": [
-        "assets/sources/decor-accueil-v3-basse-def.jpg"
-      ],
-      "prompt": "Upscale task. Reproduce the attached reference image exactly, at much higher resolution and sharpness: same composition, same framing, same objects in the same positions, same colors, same lighting, same glossy 3D cartoon style. Do not add, remove, move or restyle anything. Only remove blur and JPEG compression artifacts and add fine crisp detail. Keep the big empty navy counter in the lower half completely empty and plain. No text, no letters, no logo."
     }
   ],
   "object_style": "Style: glossy 3D animated-movie prop render, a single chunky stylized object with soft rounded cartoon shapes and slightly exaggerated proportions, smooth glossy materials with strong specular reflections, warm orange key light from kitchen fires and cool blue rim light from steel, soft contact shadow, clean and colorful, high detail. Centered, isolated on a plain dark navy gradient background (#1E2A44), the object fills about 70% of the square frame. No people, no animals, no hands, no text, no letters, no numbers, no logo, no watermark.\nPalette accents: flame orange #FF6B1A, butter yellow #FFC23D, mint #2EC4B6, chili red #E0283C, porcelain white #F4F7FB."
